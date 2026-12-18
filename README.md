@@ -28,6 +28,7 @@
 | 頂部 | Navbar（可收合）、Dropdown（深色）、導覽列搜尋表單 |
 | 主視覺 | Carousel 滿版輪播（淡入淡出、指示點、左右按鈕、文字垂直置中） |
 | 酒款分類 | 滿版網格（`g-0`、`row-cols-*`）、Ratio 固定比例、`stretched-link`、滑鼠移入放大效果 |
+| 本月精選酒款 | `container-fluid` 滿版、Card 商品卡、Badge 標籤、`position-absolute` 疊放、`<del>` 特價、`d-grid` 滿寬按鈕 |
 
 ## 注意事項
 

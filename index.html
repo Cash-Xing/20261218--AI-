@@ -56,6 +56,26 @@
         .category-tile:hover .category-label {
             background: linear-gradient(to top, rgba(0, 0, 0, .7), rgba(0, 0, 0, 0) 60%);
         }
+
+        /* ----- 本月精選酒款 ----- */
+        .product-card {
+            transition: transform .3s ease, box-shadow .3s ease;
+        }
+
+        /* 滑鼠移上去：卡片往上浮、陰影變深 */
+        .product-card:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 1rem 2rem rgba(0, 0, 0, .15) !important;
+        }
+
+        .product-card img {
+            object-fit: cover;
+            transition: transform .6s ease;
+        }
+
+        .product-card:hover img {
+            transform: scale(1.06);
+        }
     </style>
 </head>
 
@@ -298,6 +318,237 @@
                 </div>
             </div>
 
+        </div>
+    </section>
+
+    <!-- ========== 本月精選酒款（滿版） ==========
+         container-fluid：寬度 100%，但左右保留一點內距，卡片不會貼到螢幕邊緣
+         px-3 px-lg-5：手機左右內距小、大螢幕內距大 -->
+    <section id="featured" class="bg-light py-5">
+        <div class="container-fluid px-3 px-lg-5">
+
+            <!-- 區塊標題：左邊標題、右邊「查看全部」
+                 d-flex + justify-content-between：把兩個元素推到左右兩端 -->
+            <div class="d-flex justify-content-between align-items-end mb-4">
+                <div>
+                    <p class="eyebrow text-warning small fw-bold mb-1">DECEMBER PICKS</p>
+                    <h2 class="fw-bold mb-0">本月精選酒款</h2>
+                </div>
+                <a href="#" class="link-dark text-decoration-none fw-bold text-nowrap">查看全部 →</a>
+            </div>
+
+            <!-- row-cols-1 / sm-2 / lg-4：手機 1 欄、小平板 2 欄、電腦 4 欄；g-4：卡片間距 -->
+            <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-4 g-4">
+
+                <!-- 每張商品卡的結構：
+                     圖片區（.ratio 固定 4:3）＋ 左上角標籤 ＋ 右上角收藏按鈕
+                     card-body：產地資訊、名稱、評分、價格
+                     card-footer：加入購物車按鈕 -->
+                <div class="col">
+                    <div class="card product-card h-100 border-0 shadow-sm">
+                        <div class="position-relative overflow-hidden rounded-top">
+                            <div class="ratio ratio-4x3">
+                                <img src="https://images.unsplash.com/photo-1525268323446-0505b6fe7778?w=600&q=80&auto=format&fit=crop"
+                                    alt="琥珀色背光下的酒瓶剪影">
+                            </div>
+                            <span class="badge bg-danger position-absolute top-0 start-0 m-3">熱銷</span>
+                            <button type="button" class="btn btn-light btn-sm rounded-circle position-absolute top-0 end-0 m-3"
+                                aria-label="加入收藏">♡</button>
+                        </div>
+                        <div class="card-body">
+                            <small class="text-muted">蘇格蘭高地 · 700ml · 40%</small>
+                            <h3 class="h5 card-title fw-bold mt-1">高地之霧 12 年單一麥芽威士忌</h3>
+                            <p class="small mb-2"><span class="text-warning">★★★★★</span> <span class="text-muted">4.9（128）</span></p>
+                            <p class="fs-5 fw-bold mb-0">NT$ 2,680</p>
+                        </div>
+                        <div class="card-footer bg-white border-0 pt-0 pb-3">
+                            <div class="d-grid">
+                                <button type="button" class="btn btn-dark">加入購物車</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col">
+                    <div class="card product-card h-100 border-0 shadow-sm">
+                        <div class="position-relative overflow-hidden rounded-top">
+                            <div class="ratio ratio-4x3">
+                                <img src="https://images.unsplash.com/photo-1556679343-c7306c1976bc?w=600&q=80&auto=format&fit=crop"
+                                    alt="加冰的琥珀色調酒">
+                            </div>
+                            <span class="badge bg-success position-absolute top-0 start-0 m-3">85 折</span>
+                            <button type="button" class="btn btn-light btn-sm rounded-circle position-absolute top-0 end-0 m-3"
+                                aria-label="加入收藏">♡</button>
+                        </div>
+                        <div class="card-body">
+                            <small class="text-muted">法國干邑 · 700ml · 40%</small>
+                            <h3 class="h5 card-title fw-bold mt-1">金色葡萄園 VSOP 干邑白蘭地</h3>
+                            <p class="small mb-2"><span class="text-warning">★★★★☆</span> <span class="text-muted">4.6（74）</span></p>
+                            <!-- 特價：原價用 <del> 刪除線，特價用紅字 -->
+                            <p class="fs-5 fw-bold text-danger mb-0">NT$ 1,930 <del class="fs-6 fw-normal text-muted">NT$ 2,280</del></p>
+                        </div>
+                        <div class="card-footer bg-white border-0 pt-0 pb-3">
+                            <div class="d-grid">
+                                <button type="button" class="btn btn-dark">加入購物車</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col">
+                    <div class="card product-card h-100 border-0 shadow-sm">
+                        <div class="position-relative overflow-hidden rounded-top">
+                            <div class="ratio ratio-4x3">
+                                <img src="https://images.unsplash.com/photo-1560512823-829485b8bf24?w=600&q=80&auto=format&fit=crop"
+                                    alt="倒入加了柳橙片的高腳杯">
+                            </div>
+                            <button type="button" class="btn btn-light btn-sm rounded-circle position-absolute top-0 end-0 m-3"
+                                aria-label="加入收藏">♡</button>
+                        </div>
+                        <div class="card-body">
+                            <small class="text-muted">英國倫敦 · 700ml · 43%</small>
+                            <h3 class="h5 card-title fw-bold mt-1">倫敦晨霧 乾型琴酒</h3>
+                            <p class="small mb-2"><span class="text-warning">★★★★☆</span> <span class="text-muted">4.5（96）</span></p>
+                            <p class="fs-5 fw-bold mb-0">NT$ 1,180</p>
+                        </div>
+                        <div class="card-footer bg-white border-0 pt-0 pb-3">
+                            <div class="d-grid">
+                                <button type="button" class="btn btn-dark">加入購物車</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col">
+                    <div class="card product-card h-100 border-0 shadow-sm">
+                        <div class="position-relative overflow-hidden rounded-top">
+                            <div class="ratio ratio-4x3">
+                                <img src="https://images.unsplash.com/photo-1609951651556-5334e2706168?w=600&q=80&auto=format&fit=crop"
+                                    alt="加了迷迭香與萊姆的粉紅調酒">
+                            </div>
+                            <!-- 兩個標籤並排：外面包一層 position-absolute，裡面的 badge 正常排列 -->
+                            <div class="position-absolute top-0 start-0 m-3">
+                                <span class="badge bg-primary">新品</span>
+                                <span class="badge bg-warning text-dark">限量</span>
+                            </div>
+                            <button type="button" class="btn btn-light btn-sm rounded-circle position-absolute top-0 end-0 m-3"
+                                aria-label="加入收藏">♡</button>
+                        </div>
+                        <div class="card-body">
+                            <small class="text-muted">台灣宜蘭 · 500ml · 45%</small>
+                            <h3 class="h5 card-title fw-bold mt-1">山茶花 精釀琴酒</h3>
+                            <p class="small mb-2"><span class="text-warning">★★★★★</span> <span class="text-muted">4.8（31）</span></p>
+                            <p class="fs-5 fw-bold mb-0">NT$ 1,580</p>
+                        </div>
+                        <div class="card-footer bg-white border-0 pt-0 pb-3">
+                            <div class="d-grid">
+                                <button type="button" class="btn btn-dark">加入購物車</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col">
+                    <div class="card product-card h-100 border-0 shadow-sm">
+                        <div class="position-relative overflow-hidden rounded-top">
+                            <div class="ratio ratio-4x3">
+                                <img src="https://images.unsplash.com/photo-1510626176961-4b57d4fbad03?w=600&q=80&auto=format&fit=crop"
+                                    alt="桌上的莫希托與萊姆">
+                            </div>
+                            <button type="button" class="btn btn-light btn-sm rounded-circle position-absolute top-0 end-0 m-3"
+                                aria-label="加入收藏">♡</button>
+                        </div>
+                        <div class="card-body">
+                            <small class="text-muted">牙買加 · 700ml · 40%</small>
+                            <h3 class="h5 card-title fw-bold mt-1">加勒比陽光 黑蘭姆酒</h3>
+                            <p class="small mb-2"><span class="text-warning">★★★★☆</span> <span class="text-muted">4.4（58）</span></p>
+                            <p class="fs-5 fw-bold mb-0">NT$ 980</p>
+                        </div>
+                        <div class="card-footer bg-white border-0 pt-0 pb-3">
+                            <div class="d-grid">
+                                <button type="button" class="btn btn-dark">加入購物車</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col">
+                    <div class="card product-card h-100 border-0 shadow-sm">
+                        <div class="position-relative overflow-hidden rounded-top">
+                            <div class="ratio ratio-4x3">
+                                <img src="https://images.unsplash.com/photo-1597075687490-8f673c6c17f6?w=600&q=80&auto=format&fit=crop"
+                                    alt="吧台上的一杯馬丁尼">
+                            </div>
+                            <span class="badge bg-success position-absolute top-0 start-0 m-3">9 折</span>
+                            <button type="button" class="btn btn-light btn-sm rounded-circle position-absolute top-0 end-0 m-3"
+                                aria-label="加入收藏">♡</button>
+                        </div>
+                        <div class="card-body">
+                            <small class="text-muted">波蘭 · 700ml · 40%</small>
+                            <h3 class="h5 card-title fw-bold mt-1">北境冰原 伏特加</h3>
+                            <p class="small mb-2"><span class="text-warning">★★★★☆</span> <span class="text-muted">4.3（102）</span></p>
+                            <p class="fs-5 fw-bold text-danger mb-0">NT$ 790 <del class="fs-6 fw-normal text-muted">NT$ 880</del></p>
+                        </div>
+                        <div class="card-footer bg-white border-0 pt-0 pb-3">
+                            <div class="d-grid">
+                                <button type="button" class="btn btn-dark">加入購物車</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col">
+                    <div class="card product-card h-100 border-0 shadow-sm">
+                        <div class="position-relative overflow-hidden rounded-top">
+                            <div class="ratio ratio-4x3">
+                                <img src="https://images.unsplash.com/photo-1587223962930-cb7f31384c19?w=600&q=80&auto=format&fit=crop"
+                                    alt="點綴薄荷的橙色調酒">
+                            </div>
+                            <span class="badge bg-danger position-absolute top-0 start-0 m-3">熱銷</span>
+                            <button type="button" class="btn btn-light btn-sm rounded-circle position-absolute top-0 end-0 m-3"
+                                aria-label="加入收藏">♡</button>
+                        </div>
+                        <div class="card-body">
+                            <small class="text-muted">墨西哥哈利斯科 · 750ml · 38%</small>
+                            <h3 class="h5 card-title fw-bold mt-1">沙漠之心 Reposado 龍舌蘭</h3>
+                            <p class="small mb-2"><span class="text-warning">★★★★★</span> <span class="text-muted">4.7（65）</span></p>
+                            <p class="fs-5 fw-bold mb-0">NT$ 1,680</p>
+                        </div>
+                        <div class="card-footer bg-white border-0 pt-0 pb-3">
+                            <div class="d-grid">
+                                <button type="button" class="btn btn-dark">加入購物車</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col">
+                    <div class="card product-card h-100 border-0 shadow-sm">
+                        <div class="position-relative overflow-hidden rounded-top">
+                            <div class="ratio ratio-4x3">
+                                <img src="https://images.unsplash.com/photo-1551024709-8f23befc6f87?w=600&q=80&auto=format&fit=crop"
+                                    alt="一排不同顏色的調酒">
+                            </div>
+                            <span class="badge bg-warning text-dark position-absolute top-0 start-0 m-3">限量 50 組</span>
+                            <button type="button" class="btn btn-light btn-sm rounded-circle position-absolute top-0 end-0 m-3"
+                                aria-label="加入收藏">♡</button>
+                        </div>
+                        <div class="card-body">
+                            <small class="text-muted">禮盒 · 3 × 200ml</small>
+                            <h3 class="h5 card-title fw-bold mt-1">品酒入門三入禮盒</h3>
+                            <p class="small mb-2"><span class="text-warning">★★★★★</span> <span class="text-muted">4.9（42）</span></p>
+                            <p class="fs-5 fw-bold mb-0">NT$ 1,880</p>
+                        </div>
+                        <div class="card-footer bg-white border-0 pt-0 pb-3">
+                            <!-- 這張換成另一種按鈕顏色，當作比較 -->
+                            <div class="d-grid">
+                                <button type="button" class="btn btn-warning">加入購物車</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
         </div>
     </section>
 
