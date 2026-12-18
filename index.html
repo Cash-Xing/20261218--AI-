@@ -109,8 +109,9 @@
         }
 
         /* 點導覽列的錨點連結時，標題不要被固定的導覽列蓋住 */
-        section {
-            scroll-margin-top: 56px;
+        section,
+        #stores {
+            scroll-margin-top: 72px;
         }
 
         /* ----- 酒款分類 ----- */
@@ -259,7 +260,7 @@
                         <a class="nav-link" href="#events">品飲活動</a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link" href="#">門市據點</a>
+                        <a class="nav-link" href="#stores">門市據點</a>
                     </li>
                 </ul>
 
@@ -1127,7 +1128,101 @@
         </div>
     </section>
 
-    <!-- 之後的內容從這裡往下加 -->
+    <!-- ========== Footer 頁尾（滿版） ==========
+         用 <footer> 標籤，告訴瀏覽器與搜尋引擎這是頁尾
+         bg-black：比 bg-dark 更深的純黑，和上方深色區塊做出區隔 -->
+    <footer class="bg-black text-white-50">
+
+        <!-- 飲酒警語：法規要求酒類廣告要有警語，所以放在頁尾最顯眼的位置 -->
+        <div class="bg-warning text-dark text-center fw-bold py-2 px-3">
+            🚫 禁止酒駕　｜　飲酒過量，有害健康　｜　未滿 18 歲請勿飲酒
+        </div>
+
+        <div class="container-fluid px-3 px-lg-5 pt-5 pb-4">
+            <!-- 手機：每區佔滿一列；平板（md）：兩欄；電腦（lg）：品牌 4 + 連結 2 + 連結 2 + 門市 4 = 12 -->
+            <div class="row g-4">
+
+                <!-- 品牌與電子報 -->
+                <div class="col-md-6 col-lg-4">
+                    <a class="d-inline-block fs-4 fw-bold text-warning text-decoration-none mb-2" href="#">🥃 橡木桶洋酒館</a>
+                    <p class="small">嚴選世界各地的烈酒與精釀，<br>陪你慢慢認識每一杯酒背後的故事。</p>
+
+                    <h3 class="h6 text-white mt-4">訂閱電子報</h3>
+                    <p class="small mb-2">每月收到新品上架、品飲活動與會員優惠。</p>
+                    <form>
+                        <!-- Input group：輸入框和按鈕黏在一起 -->
+                        <div class="input-group mb-2">
+                            <input type="email" class="form-control" placeholder="輸入你的 Email" aria-label="Email">
+                            <button class="btn btn-warning" type="button">訂閱</button>
+                        </div>
+                        <div class="form-check small">
+                            <input class="form-check-input" type="checkbox" id="footerAge">
+                            <label class="form-check-label" for="footerAge">我已年滿 18 歲</label>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- 快速連結：連到頁面上各區塊 -->
+                <div class="col-6 col-md-3 col-lg-2">
+                    <h3 class="h6 text-white mb-3">逛逛</h3>
+                    <!-- list-unstyled：拿掉清單前面的圓點和左邊縮排 -->
+                    <ul class="list-unstyled small">
+                        <li class="mb-2"><a href="#categories" class="link-light text-decoration-none">酒款分類</a></li>
+                        <li class="mb-2"><a href="#featured" class="link-light text-decoration-none">本月精選</a></li>
+                        <li class="mb-2"><a href="#knowledge" class="link-light text-decoration-none">品酒知識</a></li>
+                        <li class="mb-2"><a href="#events" class="link-light text-decoration-none">品飲活動</a></li>
+                    </ul>
+                </div>
+
+                <div class="col-6 col-md-3 col-lg-2">
+                    <h3 class="h6 text-white mb-3">顧客服務</h3>
+                    <ul class="list-unstyled small">
+                        <li class="mb-2"><a href="#" class="link-light text-decoration-none">購物說明</a></li>
+                        <li class="mb-2"><a href="#" class="link-light text-decoration-none">配送與退換貨</a></li>
+                        <li class="mb-2"><a href="#" class="link-light text-decoration-none">會員條款</a></li>
+                        <li class="mb-2"><a href="#" class="link-light text-decoration-none">隱私權政策</a></li>
+                    </ul>
+                </div>
+
+                <!-- 門市據點：導覽列的「門市據點」會連到這裡 -->
+                <div class="col-md-6 col-lg-4" id="stores">
+                    <h3 class="h6 text-white mb-3">門市據點</h3>
+                    <ul class="list-unstyled small">
+                        <li class="mb-3">
+                            <strong class="text-white">台北信義門市</strong><br>
+                            📍 台北市信義區橡木路 1 號<br>
+                            📞 (02) 1234-5678
+                        </li>
+                        <li class="mb-3">
+                            <strong class="text-white">台中勤美門市</strong><br>
+                            📍 台中市西區麥芽街 12 號<br>
+                            📞 (04) 1234-5678
+                        </li>
+                        <li class="mb-3">
+                            <strong class="text-white">高雄駁二門市</strong><br>
+                            📍 高雄市鹽埕區酒桶路 8 號<br>
+                            📞 (07) 1234-5678
+                        </li>
+                    </ul>
+                    <p class="small mb-0">🕘 營業時間：每日 12:00–22:00</p>
+                </div>
+
+            </div>
+
+            <!-- 底部列：版權、社群連結、回到頂端
+                 手機：上下排列（flex-column）；平板以上：左右排列（flex-md-row） -->
+            <div class="border-top border-secondary mt-4 pt-4 d-flex flex-column flex-md-row justify-content-between align-items-center gap-3 small">
+                <p class="mb-0">© 2026 橡木桶洋酒館 Oak &amp; Barrel（Bootstrap 練習用，店家為虛構）</p>
+                <div class="d-flex align-items-center gap-2">
+                    <a href="#" class="btn btn-outline-light btn-sm rounded-pill">Facebook</a>
+                    <a href="#" class="btn btn-outline-light btn-sm rounded-pill">Instagram</a>
+                    <a href="#" class="btn btn-outline-light btn-sm rounded-pill">LINE</a>
+                    <!-- href="#"：點了會回到頁面最上方 -->
+                    <a href="#" class="btn btn-warning btn-sm rounded-pill ms-2">↑ 回到頂端</a>
+                </div>
+            </div>
+        </div>
+    </footer>
 
     <script src="./bootstrap.bundle.min.js"></script>
     <!-- <script src='https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.9/js/bootstrap.esm.js'
