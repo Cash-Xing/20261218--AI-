@@ -13,6 +13,8 @@
 | `bootstrap.css` | Bootstrap v5.1.1 樣式（本機檔） |
 | `bootstrap.bundle.min.js` | Bootstrap v5.1.1 JavaScript，已內含 Popper |
 | `themes/custom-themes.css` | `index.html` 的三套自訂主題（復古酒標、香檳黑金、霓虹酒吧） |
+| `css/style.css` | `index.html` 的自訂樣式（固定高度、圖片裁切、動畫、深色區塊…） |
+| `js/` | `index.html` 的 JavaScript，依網頁區塊分成好幾個檔案（見下方「JavaScript 檔案」） |
 
 ## 如何開啟
 
@@ -38,10 +40,33 @@
 | 品飲活動 | 卡片內再分欄（日期＋內容）、`list-inline`、Progress 名額、`mt-auto` 推到底部、`disabled` 按鈕、Alert 報名須知；依台灣國定假日資料自動加上「連假」標籤；分享 Modal 顯示 QR code、Clipboard API 複製連結、Web Share API 分享；「立即報名」打開報名表單 Modal：Bootstrap 表單驗證（`novalidate` + `was-validated`、`invalid-feedback`、`pattern`）、送出時按鈕顯示 Spinner、用 JSONPlaceholder 模擬送出、成功後顯示 Toast |
 | 店內音樂 | 串接 iTunes Search API：`btn-check` 選風格、產生曲目清單、單一 `<audio>` 播放 30 秒試聽、Progress 播放進度、播完自動下一首 |
 | 頁尾 | `<footer>` 滿版、飲酒警語橫幅、多欄網格（`col-md-*` / `col-lg-*`）、`list-unstyled`、`link-light`、Input group 電子報（`has-validation` 驗證後送出、Toast 通知）、門市據點 List group 頁籤切換 Google 地圖（iframe）、`flex-column flex-md-row` 底部列；依台灣時間顯示今日營業狀態與下一個國定假日；Geolocation 定位 + OSRM 路線距離找最近門市，並用 `bootstrap.Tab` 自動切到那間門市；也可以輸入地址（Nominatim 轉成經緯度）；Leaflet 互動地圖同時標出三間門市；Overpass API 列出各門市附近的捷運站或公車站 |
-| 年齡確認視窗 | Modal（`data-bs-backdrop="static"`、`data-bs-keyboard="false"`）、每次載入都用 JavaScript 自動打開、背景模糊 |
+| 年齡確認視窗 | Modal（`data-bs-backdrop="static"`、`data-bs-keyboard="false"`）、每次載入都用 JavaScript 自動打開、背景加深並模糊（只套用在這個視窗，其他 Modal 維持預設遮罩） |
 | 切換主題 | `dropdown-menu-end` 靠右選單；自訂主題在 `<html>` 加 `data-skin` 屬性，Bootswatch 主題換掉 `<link id="themeStylesheet">` 的 `href`；`localStorage` 記住選擇 |
 | 自訂主題 | `themes/custom-themes.css`：復古酒標、香檳黑金、霓虹酒吧三套。用 CSS 變數覆寫 Bootstrap 的 `--bs-*` 變數，再補上寫死的顏色、字型與各自的特色效果 |
 | 全頁圖示 | Bootstrap Icons 圖示字型（`<i class="bi bi-…">`），取代原本的 emoji 與文字符號 |
+
+## JavaScript 檔案
+
+`index.html` 只放 HTML，程式依區塊分成下面這些檔案，用一般的 `<script src>` 依序載入（沒有用 `type="module"`，所以直接雙擊打開 `.html` 檔也能執行）。
+所有檔案共用同一個全域範圍：前面檔案宣告的函式，後面的檔案都可以直接使用，所以 **`common.js` 一定要最先載入**。
+
+| 檔案 | 內容 |
+|---|---|
+| `js/theme-init.js` | 在 `<head>` 載入：`applyTheme()`，畫面顯示前就套用上次選的主題，避免閃一下 |
+| `js/common.js` | 共用工具：`escapeHtml()`、`getJSON()`（呼叫 API 並檢查 `response.ok`）、`spinnerHtml()`、`whenNearViewport()`（捲動到附近才載入）、台灣時間與日期、門市座標 `STORES`、`showToast()`、`postForm()` |
+| `js/parallax.js` | Ukiyo.js 視差、`resetParallax()` |
+| `js/theme.js` | 切換主題下拉選單 |
+| `js/categories.js` | 酒款分類：維基百科介紹 |
+| `js/featured.js` | 本月精選酒款：幣別切換 |
+| `js/cocktail-data.js` | 調酒用的資料：API 網址、經典酒款編號、中英文對照表 |
+| `js/cocktails.js` | 調酒配方：搜尋、隨機一杯、詳細內容 Modal、朗讀、下酒菜、今日一杯、我的收藏、最近看過 |
+| `js/tonight.js` | 今晚適合喝什麼、Happy Hour 倒數與通知 |
+| `js/calendar.js` | 國定假日：活動連假標籤、頁尾營業狀態 |
+| `js/events.js` | 品飲活動：分享 QR code、報名表單 |
+| `js/music.js` | 店內音樂 |
+| `js/stores.js` | 門市據點：找最近門市、地址查詢、互動地圖、附近車站 |
+| `js/footer.js` | 頁尾電子報訂閱 |
+| `js/age-gate.js` | 年齡確認視窗（放最後，其他程式都準備好才打開） |
 
 ## 使用的外部套件
 
@@ -72,7 +97,7 @@
 - 調酒配方的酒名與材料是英文，常見的分類、杯型、材料在 JavaScript 的對照表裡翻成中文；中文做法是 API 提供的機器翻譯，所以另外提供英文原文切換。
 - 從 API 拿到的文字都先經過 `escapeHtml()` 再放進 HTML，避免資料裡的標籤被當成程式執行。
 - 自訂主題只在 `<html>` 有 `data-skin` 屬性時生效，想新增一套主題，可以複製一組 `html[data-skin="…"]` 的調色盤，改顏色和字型就好。
-- 選了 Bootswatch 主題後，關掉瀏覽器再打開仍會套用同一個主題；選「預設」就回到本機的 `bootstrap.css`。主題只會改 Bootstrap 元件的樣式，`<style>` 裡自訂的顏色（例如深色手風琴、門市清單）不會跟著變。
+- 選了 Bootswatch 主題後，關掉瀏覽器再打開仍會套用同一個主題；選「預設」就回到本機的 `bootstrap.css`。主題只會改 Bootstrap 元件的樣式，`css/style.css` 裡自訂的顏色（例如深色手風琴、門市清單）不會跟著變。
 - 年齡確認視窗不會記住答案，每次打開或重新整理網頁都會再問一次。
 - 「找離我最近的門市」使用瀏覽器的 Geolocation，會先詢問是否允許位置；只能在 `https://` 或本機（`localhost`、`127.0.0.1`）使用，直接雙擊打開 `.html` 檔時可能無法定位。位置只用來計算距離，會送到 OSRM 計算路線，不會被儲存。
 - 在本機預覽時，活動分享的 QR code 內容是本機網址，手機掃了打不開；網站放上網路後就正常。

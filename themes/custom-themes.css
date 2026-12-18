@@ -436,7 +436,7 @@ html[data-skin] .list-group-item {
     border-color: var(--skin-line);
 }
 
-/* ----- 原本 <style> 裡寫死琥珀色的地方 ----- */
+/* ----- css/style.css 裡寫死琥珀色的地方 ----- */
 html[data-skin] .accordion-dark .accordion-button {
     color: var(--skin-on-dark);
 }

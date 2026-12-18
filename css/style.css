@@ -1,0 +1,450 @@
+/* =====================================================================
+   橡木桶洋酒館 index.html 的自訂樣式
+   Bootstrap 5.1 沒有的效果（固定高度、圖片裁切、動畫…）都寫在這裡；
+   三套自訂主題另外寫在 themes/custom-themes.css
+   ===================================================================== */
+
+/* 輪播每一張的高度 = 整個視窗高度 − 導覽列高度（約 56px），最矮 400px */
+.hero-carousel .carousel-item {
+    height: calc(100vh - 56px);
+    min-height: 400px;
+}
+
+/* 圖片填滿整個區塊，超出的部分裁掉，不會變形 */
+.hero-carousel .carousel-item img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    filter: brightness(45%);  /* 壓暗圖片，讓白色文字更清楚 */
+}
+
+/* 【視差需要】Bootstrap 預設會把沒顯示的那幾張設成 display: none，
+   Ukiyo.js 量不到隱藏圖片的尺寸，換到那一張時圖片會是空白的。
+   淡入淡出模式（carousel-fade）本來就是靠透明度切換，
+   所以讓每一張都保持 display: block，看不見的那幾張透明度是 0。
+   注意：這個寫法只適用於 carousel-fade，滑動模式不能這樣改。 */
+.hero-carousel.carousel-fade .carousel-item {
+    display: block;
+}
+
+/* ----- 效果 4：Ken Burns（圖片在停留期間緩慢放大） -----
+   放大是加在包住圖片的 .hero-media 上，不是加在 <img> 上，
+   因為 <img> 的 transform 已經被 Ukiyo.js 拿去做視差位移，兩個會互相蓋掉 */
+.hero-media {
+    transform-origin: center;
+}
+
+/* 正在顯示的那張（.active），以及正在淡入的那張（-next / -prev）才播放動畫 */
+.hero-carousel .carousel-item.active .hero-media,
+.hero-carousel .carousel-item-next .hero-media,
+.hero-carousel .carousel-item-prev .hero-media {
+    animation: kenburns 7s ease-out forwards;
+}
+
+@keyframes kenburns {
+    from {
+        transform: scale(1);
+    }
+
+    to {
+        transform: scale(1.12);
+    }
+}
+
+/* ----- 效果 3：換張時文字依序往上浮入 ----- */
+/* > *：carousel-caption 底下的每一個直接子元素（小標、大標題、說明、按鈕） */
+.hero-carousel .carousel-item.active .carousel-caption > * {
+    animation: captionIn .8s ease both;
+}
+
+/* 每個元素晚一點出現，產生層次 */
+.hero-carousel .carousel-item.active .carousel-caption > :nth-child(1) {
+    animation-delay: .1s;
+}
+
+.hero-carousel .carousel-item.active .carousel-caption > :nth-child(2) {
+    animation-delay: .3s;
+}
+
+.hero-carousel .carousel-item.active .carousel-caption > :nth-child(3) {
+    animation-delay: .5s;
+}
+
+.hero-carousel .carousel-item.active .carousel-caption > :nth-child(4) {
+    animation-delay: .7s;
+}
+
+@keyframes captionIn {
+    from {
+        opacity: 0;
+        transform: translateY(30px);
+    }
+
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+/* 使用者在系統裡開啟「減少動態效果」時，關掉這兩種動畫 */
+@media (prefers-reduced-motion: reduce) {
+
+    .hero-carousel .carousel-item .hero-media,
+    .hero-carousel .carousel-item .carousel-caption > * {
+        animation: none !important;
+    }
+}
+
+/* 導覽列的選單文字不換行（有些 Bootswatch 主題字比較寬，會被擠成兩行） */
+.navbar .nav-link {
+    white-space: nowrap;
+}
+
+/* 英文小標的字距（輪播和酒款分類共用） */
+.eyebrow {
+    letter-spacing: .3em;
+}
+
+/* 點導覽列的錨點連結時，標題不要被固定的導覽列蓋住 */
+section,
+#stores {
+    scroll-margin-top: 72px;
+}
+
+/* ----- 酒款分類 ----- */
+.category-tile img {
+    object-fit: cover;
+    transition: transform .6s ease;
+}
+
+/* 由下往上的黑色漸層，讓底部的白色文字看得清楚 */
+.category-tile .category-label {
+    background: linear-gradient(to top, rgba(0, 0, 0, .85), rgba(0, 0, 0, .1) 60%);
+    transition: background .4s ease;
+}
+
+/* 滑鼠移上去：圖片放大、漸層變淡 */
+.category-tile:hover img {
+    transform: scale(1.08);
+}
+
+.category-tile:hover .category-label {
+    background: linear-gradient(to top, rgba(0, 0, 0, .7), rgba(0, 0, 0, 0) 60%);
+}
+
+/* ----- 本月精選酒款 ----- */
+.product-card {
+    transition: transform .3s ease, box-shadow .3s ease;
+}
+
+/* 滑鼠移上去：卡片往上浮、陰影變深 */
+.product-card:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 1rem 2rem rgba(0, 0, 0, .15) !important;
+}
+
+.product-card img {
+    object-fit: cover;
+    transition: transform .6s ease;
+}
+
+.product-card:hover img {
+    transform: scale(1.06);
+}
+
+/* ----- 精選酒款：產地國旗（flagcdn 圖片） ----- */
+.flag {
+    width: 20px;
+    height: auto;
+    vertical-align: -1px;
+    box-shadow: 0 0 0 1px rgba(0, 0, 0, .12);   /* 白色國旗才看得到邊界 */
+}
+
+/* ----- 品飲活動：分享連結會跳到 #event-1 這種位置 ----- */
+.event-card {
+    scroll-margin-top: 72px;
+}
+
+/* :target：網址 # 後面指到的那張卡片，加上強調色外框 */
+.event-card:target {
+    box-shadow: 0 0 0 3px rgba(var(--bs-warning-rgb), .7) !important;
+}
+
+/* ----- 酒款百科（Offcanvas） ----- */
+.wiki-img {
+    max-height: 260px;
+    object-fit: cover;
+}
+
+/* ----- 店內音樂 ----- */
+.music-play {
+    width: 44px;
+    height: 44px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    font-size: 1.25rem;
+    flex-shrink: 0;
+}
+
+/* 曲目按鈕：深色半透明底，正在播放的那首用強調色外框 */
+.track {
+    background-color: rgba(255, 255, 255, .04);
+    border: 1px solid rgba(255, 255, 255, .1);
+    color: inherit;
+    transition: background-color .2s ease, border-color .2s ease;
+}
+
+.track:hover {
+    background-color: rgba(255, 255, 255, .08);
+}
+
+.track.active {
+    border-color: rgb(var(--bs-warning-rgb));
+    background-color: rgba(var(--bs-warning-rgb), .12);
+}
+
+.track img {
+    object-fit: cover;
+}
+
+/* ----- Toast：要蓋在 Modal（z-index 1055）上面，報名成功的通知才看得到 ----- */
+.toast-container {
+    z-index: 1090;
+}
+
+/* ----- 門市互動地圖（Leaflet）的標記：用 Bootstrap Icons 當圖示 ----- */
+.store-pin {
+    color: rgb(var(--bs-warning-rgb));
+    font-size: 2.25rem;
+    line-height: 1;
+    text-shadow: 0 2px 4px rgba(0, 0, 0, .5);
+}
+
+/* 「你的位置」：藍色圓點 */
+.me-pin {
+    background-color: #0d6efd;
+    border: 3px solid #fff;
+    border-radius: 50%;
+    box-shadow: 0 0 0 4px rgba(13, 110, 253, .3);
+}
+
+/* ----- 調酒視窗：下酒菜推薦 ----- */
+.pairing-card img {
+    aspect-ratio: 1 / 1;
+    object-fit: cover;
+}
+
+/* ----- 調酒卡片上的收藏愛心：要蓋在 stretched-link（z-index 1）上面才點得到 ----- */
+.fav-btn {
+    z-index: 2;
+}
+
+/* ----- 今日一杯：深色橫向大卡片 ----- */
+.today-media {
+    min-height: 280px;   /* 手機上圖片在上方，給一個固定高度 */
+}
+
+.today-media img {
+    object-fit: cover;
+}
+
+/* 左上角斜貼的「TODAY」緞帶：先放好再轉 -45 度，超出卡片的部分被 overflow-hidden 切掉 */
+.today-ribbon {
+    position: absolute;
+    top: 22px;
+    left: -44px;
+    width: 160px;
+    padding: .35rem 0;
+    transform: rotate(-45deg);
+    background-color: rgb(var(--bs-warning-rgb));
+    color: #000;
+    text-align: center;
+    font-size: .75rem;
+    font-weight: 700;
+    letter-spacing: .2em;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, .35);
+}
+
+/* ----- 最近看過：圓形小頭像 ----- */
+.recent-avatar {
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    border: 2px solid rgba(var(--bs-warning-rgb), .6);
+    border-radius: 50%;
+    overflow: hidden;
+    background: none;
+    transition: transform .2s ease, border-color .2s ease;
+}
+
+.recent-avatar:hover,
+.recent-avatar:focus-visible {
+    transform: translateY(-2px);
+    border-color: rgb(var(--bs-warning-rgb));
+}
+
+.recent-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+/* ----- 搖酒動畫：載入隨機一杯時，杯子圖示左右搖晃 ----- */
+@keyframes shake {
+    0%, 100% { transform: rotate(0); }
+    25% { transform: rotate(-18deg); }
+    75% { transform: rotate(18deg); }
+}
+
+.shaking {
+    display: inline-block;
+    animation: shake .35s ease-in-out infinite;
+}
+
+/* 新卡片翻轉進場：從側面（轉 90 度）翻到正面；animation-delay 由 JavaScript 依順序設定 */
+@keyframes flip-in {
+    from { opacity: 0; transform: perspective(800px) rotateY(80deg); }
+    to { opacity: 1; transform: perspective(800px) rotateY(0); }
+}
+
+.flip-in {
+    animation: flip-in .55s ease-out both;
+}
+
+/* 系統開啟「減少動態效果」時不播放動畫 */
+@media (prefers-reduced-motion: reduce) {
+    .shaking,
+    .flip-in {
+        animation: none;
+    }
+}
+
+/* ----- 調酒配方 ----- */
+/* 載入中、找不到的訊息區：留一點高度，卡片出現時畫面不會跳太多 */
+#cocktailStatus:not(:empty) {
+    min-height: 2rem;
+}
+
+/* Modal 裡「中文 / English」切換按鈕：選中的用強調色（跟著主題變色） */
+.recipe-tabs .nav-link {
+    color: inherit;
+    padding: .25rem .9rem;
+}
+
+.recipe-tabs .nav-link.active {
+    background-color: rgb(var(--bs-warning-rgb));
+    color: #000;
+}
+
+/* ----- 品酒知識 ----- */
+/* 左側圖片：手機版至少 320px 高，電腦版跟著右側內容一樣高 */
+.knowledge-img {
+    min-height: 320px;
+}
+
+.knowledge-img img {
+    object-fit: cover;
+}
+
+/* Bootstrap 5.1 的手風琴只有淺色版，這裡自己改成深色 */
+.accordion-dark .accordion-item {
+    background-color: transparent;
+    border-color: rgba(255, 255, 255, .15);
+}
+
+.accordion-dark .accordion-button {
+    background-color: transparent;
+    color: #fff;
+    box-shadow: none;
+}
+
+/* 展開中的那一題：文字改成琥珀色 */
+.accordion-dark .accordion-button:not(.collapsed) {
+    color: var(--bs-warning);
+    background-color: rgba(255, 193, 7, .08);
+}
+
+/* 右側箭頭原本是深色的，反轉成淺色 */
+.accordion-dark .accordion-button::after {
+    filter: invert(1) grayscale(1) brightness(2);
+}
+
+.accordion-dark .accordion-body {
+    color: rgba(255, 255, 255, .7);
+}
+
+/* ----- 品飲活動 ----- */
+.event-card {
+    transition: transform .3s ease, box-shadow .3s ease;
+}
+
+.event-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 1rem 2rem rgba(0, 0, 0, .12) !important;
+}
+
+/* ----- 頁尾：門市清單（深色版 List group） ----- */
+.store-list .list-group-item {
+    background-color: transparent;
+    color: rgba(255, 255, 255, .6);
+    border-color: rgba(255, 255, 255, .15);
+}
+
+.store-list .list-group-item:hover {
+    background-color: rgba(255, 255, 255, .05);
+    color: #fff;
+}
+
+/* 目前選中的門市：琥珀色邊框與標題 */
+.store-list .list-group-item.active {
+    background-color: rgba(255, 193, 7, .12);
+    border-color: var(--bs-warning);
+    color: #fff;
+}
+
+.store-list .list-group-item.active strong {
+    color: var(--bs-warning);
+}
+
+/* 地圖高度：手機 280px、電腦 340px */
+.store-map {
+    height: 280px;
+}
+
+@media (min-width: 992px) {
+    .store-map {
+        height: 340px;
+    }
+}
+
+/* ----- 年齡確認視窗 ----- */
+/* 背景遮罩比預設更暗，並把後面的網頁模糊掉，看不清楚內容
+   Bootstrap 的遮罩（.modal-backdrop）是加在 <body> 最後面，不在 Modal 裡面，
+   所以由 js/age-gate.js 在打開年齡確認時幫 <body> 加上 .age-check，只影響這一個視窗 */
+.age-check .modal-backdrop.show {
+    opacity: .85;
+}
+
+.age-check .modal-backdrop {
+    backdrop-filter: blur(8px);
+}
+
+/* ----- 切換主題選單 ----- */
+/* 自訂主題前面的代表色小圓點 */
+.theme-swatch {
+    display: inline-block;
+    width: .9em;
+    height: .9em;
+    margin-right: .5em;
+    vertical-align: -.1em;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 255, 255, .4);
+}
+
+/* 選中的項目底色變亮時，說明文字跟著改成同一個顏色，才看得清楚 */
+.dropdown-item.active small {
+    color: inherit !important;
+    opacity: .75;
+}
