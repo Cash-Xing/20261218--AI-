@@ -37,7 +37,7 @@
         }
 
         // 放在 <head> 裡、在畫面顯示之前就執行：套用上次選的主題，避免先閃一下預設樣式
-        // localStorage：存在瀏覽器裡，關掉再打開也會記得（和年齡確認用的 sessionStorage 不同）
+        // localStorage：存在瀏覽器裡，關掉再打開也會記得（sessionStorage 則是關掉分頁就清除）
         try {
             applyTheme(localStorage.getItem('theme') || 'default');
         } catch (e) { /* 瀏覽器不允許 localStorage 時就用預設樣式 */ }
@@ -3029,17 +3029,15 @@
         }
 
         // ===== 年齡確認視窗 =====
-        // sessionStorage：只記在這個分頁裡，關掉分頁（或瀏覽器）再打開，就會再問一次
+        // 不記住答案：每次打開或重新整理網頁都會再問一次
+        //（想改成同一個分頁只問一次，可以用 sessionStorage 記下「已確認」）
         var ageModalEl = document.getElementById('ageModal');
         var ageModal = new bootstrap.Modal(ageModalEl);
 
-        if (sessionStorage.getItem('ageConfirmed') !== 'yes') {
-            ageModal.show();   // 還沒確認過 → 打開視窗
-        }
+        ageModal.show();   // 網頁一載入就打開視窗
 
-        // 按「我已年滿 18 歲」：記下來，關閉視窗
+        // 按「我已年滿 18 歲」：關閉視窗
         document.getElementById('ageYes').addEventListener('click', function () {
-            sessionStorage.setItem('ageConfirmed', 'yes');
             ageModal.hide();
         });
 

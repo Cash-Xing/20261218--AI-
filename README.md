@@ -38,7 +38,7 @@
 | 品飲活動 | 卡片內再分欄（日期＋內容）、`list-inline`、Progress 名額、`mt-auto` 推到底部、`disabled` 按鈕、Alert 報名須知；依台灣國定假日資料自動加上「連假」標籤；分享 Modal 顯示 QR code、Clipboard API 複製連結、Web Share API 分享 |
 | 店內音樂 | 串接 iTunes Search API：`btn-check` 選風格、產生曲目清單、單一 `<audio>` 播放 30 秒試聽、Progress 播放進度、播完自動下一首 |
 | 頁尾 | `<footer>` 滿版、飲酒警語橫幅、多欄網格（`col-md-*` / `col-lg-*`）、`list-unstyled`、`link-light`、Input group 電子報、門市據點 List group 頁籤切換 Google 地圖（iframe）、`flex-column flex-md-row` 底部列；依台灣時間顯示今日營業狀態與下一個國定假日；Geolocation 定位 + OSRM 路線距離找最近門市，並用 `bootstrap.Tab` 自動切到那間門市 |
-| 年齡確認視窗 | Modal（`data-bs-backdrop="static"`、`data-bs-keyboard="false"`）、載入時用 JavaScript 自動打開、`sessionStorage` 記住已確認、背景模糊 |
+| 年齡確認視窗 | Modal（`data-bs-backdrop="static"`、`data-bs-keyboard="false"`）、每次載入都用 JavaScript 自動打開、背景模糊 |
 | 切換主題 | `dropdown-menu-end` 靠右選單；自訂主題在 `<html>` 加 `data-skin` 屬性，Bootswatch 主題換掉 `<link id="themeStylesheet">` 的 `href`；`localStorage` 記住選擇 |
 | 自訂主題 | `themes/custom-themes.css`：復古酒標、香檳黑金、霓虹酒吧三套。用 CSS 變數覆寫 Bootstrap 的 `--bs-*` 變數，再補上寫死的顏色、字型與各自的特色效果 |
 | 全頁圖示 | Bootstrap Icons 圖示字型（`<i class="bi bi-…">`），取代原本的 emoji 與文字符號 |
@@ -67,7 +67,7 @@
 - 從 API 拿到的文字都先經過 `escapeHtml()` 再放進 HTML，避免資料裡的標籤被當成程式執行。
 - 自訂主題只在 `<html>` 有 `data-skin` 屬性時生效，想新增一套主題，可以複製一組 `html[data-skin="…"]` 的調色盤，改顏色和字型就好。
 - 選了 Bootswatch 主題後，關掉瀏覽器再打開仍會套用同一個主題；選「預設」就回到本機的 `bootstrap.css`。主題只會改 Bootstrap 元件的樣式，`<style>` 裡自訂的顏色（例如深色手風琴、門市清單）不會跟著變。
-- 年齡確認視窗只在同一個分頁中記住一次；關掉分頁或瀏覽器後重新打開，會再問一次。
+- 年齡確認視窗不會記住答案，每次打開或重新整理網頁都會再問一次。
 - 「找離我最近的門市」使用瀏覽器的 Geolocation，會先詢問是否允許位置；只能在 `https://` 或本機（`localhost`、`127.0.0.1`）使用，直接雙擊打開 `.html` 檔時可能無法定位。位置只用來計算距離，會送到 OSRM 計算路線，不會被儲存。
 - 在本機預覽時，活動分享的 QR code 內容是本機網址，手機掃了打不開；網站放上網路後就正常。
 - 酒款分類的介紹來自中文維基百科，依 CC BY-SA 4.0 授權，面板中附有原文連結。
