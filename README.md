@@ -1,0 +1,36 @@
+# Bootstrap 練習
+
+用 Bootstrap 5 練習各種元件與網格排版的課堂練習檔。
+
+## 檔案說明
+
+| 檔案 | 內容 |
+|---|---|
+| `index.html` | 綜合練習：虛構的西洋酒專賣店「橡木桶洋酒館」首頁，逐步加入各種元件 |
+| `1.Card.html` | 卡片（Card）：基本卡片、搭配網格、圖片 overlay、背景色與邊框 |
+| `2.navs and tabs.html` | 導覽（Nav）：用 `justify-content-*` 控制導覽對齊 |
+| `backup copy.html` | 空白範本，開新練習時複製使用 |
+| `bootstrap.css` | Bootstrap v5.1.1 樣式（本機檔） |
+| `bootstrap.bundle.min.js` | Bootstrap v5.1.1 JavaScript，已內含 Popper |
+
+## 如何開啟
+
+直接用瀏覽器打開 `.html` 檔即可，不需要安裝任何套件。
+
+> 範例圖片來自 [Unsplash](https://unsplash.com) 與 [picsum.photos](https://picsum.photos)，需要連上網路才會顯示。
+
+## index.html 目前進度
+
+以西洋酒為主題，逐步加入元件。
+
+| 區塊 | 元件 |
+|---|---|
+| 頂部 | Navbar（可收合）、Dropdown（深色）、導覽列搜尋表單 |
+| 主視覺 | Carousel 滿版輪播（淡入淡出、指示點、左右按鈕、文字垂直置中） |
+| 酒款分類 | 滿版網格（`g-0`、`row-cols-*`）、Ratio 固定比例、`stretched-link`、滑鼠移入放大效果 |
+
+## 注意事項
+
+- 本機使用的是 **Bootstrap 5.1.1**。查官方文件時請切換到 5.1 版本，5.2 之後才有的 class（例如 `text-bg-*`、`text-body-secondary`）在這裡不會有效果。
+- 每個 HTML 檔都保留了一段被註解掉的 CDN 連結（5.3.9 版），想改用 CDN 時再取消註解。
+- 「橡木桶洋酒館」是練習用的虛構名稱，頁面上的酒款、價格與聯絡資訊都不是真的。

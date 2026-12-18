@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>橡木桶洋酒館 Oak &amp; Barrel</title>
+    <!-- <link rel='stylesheet' href='https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.9/css/bootstrap.css'
+        integrity='sha512-1+J8AvOPiI4r+2bvp2gL8SvHV+EyV7W7vhg0Bk2aZPznCbfERcymJwauN8p8hYE6CDn0pSI7I5K+rjNkwmop7A=='
+        crossorigin='anonymous' /> -->
+    <link rel="stylesheet" href="./bootstrap.css">
+
+    <!-- 自訂樣式：Bootstrap 5.1 沒有「固定高度 + 圖片裁切」的工具類別，所以自己補 -->
+    <style>
+        /* 輪播每一張的高度 = 整個視窗高度 − 導覽列高度（約 56px），最矮 400px */
+        .hero-carousel .carousel-item {
+            height: calc(100vh - 56px);
+            min-height: 400px;
+        }
+
+        /* 圖片填滿整個區塊，超出的部分裁掉，不會變形 */
+        .hero-carousel .carousel-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            filter: brightness(45%);  /* 壓暗圖片，讓白色文字更清楚 */
+        }
+
+        /* 英文小標的字距（輪播和酒款分類共用） */
+        .eyebrow {
+            letter-spacing: .3em;
+        }
+
+        /* 點導覽列的錨點連結時，標題不要被固定的導覽列蓋住 */
+        section {
+            scroll-margin-top: 56px;
+        }
+
+        /* ----- 酒款分類 ----- */
+        .category-tile img {
+            object-fit: cover;
+            transition: transform .6s ease;
+        }
+
+        /* 由下往上的黑色漸層，讓底部的白色文字看得清楚 */
+        .category-tile .category-label {
+            background: linear-gradient(to top, rgba(0, 0, 0, .85), rgba(0, 0, 0, .1) 60%);
+            transition: background .4s ease;
+        }
+
+        /* 滑鼠移上去：圖片放大、漸層變淡 */
+        .category-tile:hover img {
+            transform: scale(1.08);
+        }
+
+        .category-tile:hover .category-label {
+            background: linear-gradient(to top, rgba(0, 0, 0, .7), rgba(0, 0, 0, 0) 60%);
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- ========== Navbar 導覽列 ==========
+         navbar-expand-lg：螢幕寬度 ≥ 992px 時展開，較窄時收合成漢堡選單
+         navbar-dark bg-dark：深色底、淺色文字
+         sticky-top：往下捲動時固定在畫面上方 -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark sticky-top shadow">
+        <div class="container">
+
+            <!-- 品牌名稱 -->
+            <a class="navbar-brand fw-bold text-warning" href="#">🥃 橡木桶洋酒館</a>
+
+            <!-- 漢堡按鈕：data-bs-target 要對應下面 collapse 區塊的 id -->
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav"
+                aria-controls="mainNav" aria-expanded="false" aria-label="切換導覽">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+
+            <!-- 收合區塊 -->
+            <div class="collapse navbar-collapse" id="mainNav">
+
+                <!-- me-auto：把右邊的搜尋框推到最右側 -->
+                <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                    <li class="nav-item">
+                        <a class="nav-link active" aria-current="page" href="#">首頁</a>
+                    </li>
+
+                    <!-- 下拉選單 Dropdown -->
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" id="liquorDropdown" role="button"
+                            data-bs-toggle="dropdown" aria-expanded="false">酒款分類</a>
+                        <!-- dropdown-menu-dark：深色下拉選單，和深色導覽列搭配 -->
+                        <ul class="dropdown-menu dropdown-menu-dark" aria-labelledby="liquorDropdown">
+                            <li><a class="dropdown-item" href="#categories">威士忌 Whisky</a></li>
+                            <li><a class="dropdown-item" href="#categories">白蘭地 Brandy</a></li>
+                            <li><a class="dropdown-item" href="#categories">琴酒 Gin</a></li>
+                            <li><a class="dropdown-item" href="#categories">蘭姆酒 Rum</a></li>
+                            <li><a class="dropdown-item" href="#categories">伏特加 Vodka</a></li>
+                            <li><a class="dropdown-item" href="#categories">龍舌蘭 Tequila</a></li>
+                            <li>
+                                <hr class="dropdown-divider">
+                            </li>
+                            <li><a class="dropdown-item" href="#">禮盒組合</a></li>
+                        </ul>
+                    </li>
+
+                    <li class="nav-item">
+                        <a class="nav-link" href="#">調酒配方</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#">品酒知識</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#">品飲活動</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#">門市據點</a>
+                    </li>
+                </ul>
+
+                <!-- 導覽列裡的搜尋表單：d-flex 讓輸入框和按鈕排成一列 -->
+                <form class="d-flex" role="search">
+                    <input class="form-control me-2" type="search" placeholder="搜尋酒款…" aria-label="搜尋酒款">
+                    <button class="btn btn-outline-warning text-nowrap" type="button">搜尋</button>
+                </form>
+
+            </div>
+        </div>
+    </nav>
+
+    <!-- ========== Carousel 滿版輪播圖 ==========
+         放在 .container 外面，寬度才會貼齊整個螢幕
+         carousel-fade：淡入淡出切換；data-bs-ride="carousel"：載入後自動播放
+         data-bs-interval：每張停留的毫秒數 -->
+    <div id="heroCarousel" class="carousel slide carousel-fade hero-carousel" data-bs-ride="carousel">
+
+        <!-- 下方的指示點：data-bs-slide-to 從 0 開始算 -->
+        <div class="carousel-indicators">
+            <button type="button" data-bs-target="#heroCarousel" data-bs-slide-to="0" class="active"
+                aria-current="true" aria-label="第 1 張"></button>
+            <button type="button" data-bs-target="#heroCarousel" data-bs-slide-to="1" aria-label="第 2 張"></button>
+            <button type="button" data-bs-target="#heroCarousel" data-bs-slide-to="2" aria-label="第 3 張"></button>
+        </div>
+
+        <div class="carousel-inner">
+
+            <!-- 第 1 張：威士忌（一開始要顯示的那張加上 active） -->
+            <div class="carousel-item active" data-bs-interval="5000">
+                <img src="https://images.unsplash.com/photo-1470337458703-46ad1756a187?w=1920&q=80&auto=format&fit=crop"
+                    alt="調酒師將威士忌倒入冰球杯">
+                <!-- top-0 + d-flex + justify-content-center：讓文字在畫面中間垂直置中 -->
+                <div class="carousel-caption top-0 d-flex flex-column justify-content-center">
+                    <p class="eyebrow text-warning small mb-2">SINGLE MALT WHISKY</p>
+                    <h2 class="display-3 fw-bold">時間釀成的琥珀色</h2>
+                    <p class="lead mb-4">嚴選蘇格蘭、日本與台灣單一麥芽威士忌，每一口都是橡木桶的故事。</p>
+                    <div>
+                        <a href="#" class="btn btn-warning btn-lg px-4">探索威士忌</a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 第 2 張：調酒 -->
+            <div class="carousel-item" data-bs-interval="5000">
+                <img src="https://images.unsplash.com/photo-1514362545857-3bc16c4c7d1b?w=1920&q=80&auto=format&fit=crop"
+                    alt="點綴迷迭香的雞尾酒">
+                <div class="carousel-caption top-0 d-flex flex-column justify-content-center">
+                    <p class="eyebrow text-warning small mb-2">COCKTAIL RECIPES</p>
+                    <h2 class="display-3 fw-bold">在家調出酒吧級雞尾酒</h2>
+                    <p class="lead mb-4">從經典 Old Fashioned 到清爽琴通寧，步驟圖解一看就會。</p>
+                    <div>
+                        <a href="#" class="btn btn-outline-light btn-lg px-4">看調酒配方</a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 第 3 張：品飲活動 -->
+            <div class="carousel-item" data-bs-interval="5000">
+                <img src="https://images.unsplash.com/photo-1574096079513-d8259312b785?w=1920&q=80&auto=format&fit=crop"
+                    alt="擺滿酒瓶的復古酒吧吧台">
+                <div class="carousel-caption top-0 d-flex flex-column justify-content-center">
+                    <p class="eyebrow text-warning small mb-2">TASTING EVENTS</p>
+                    <h2 class="display-3 fw-bold">每月品酒會，開放報名</h2>
+                    <p class="lead mb-4">由專業侍酒師帶領，一晚品嚐 6 款珍藏佳釀。</p>
+                    <div>
+                        <a href="#" class="btn btn-warning btn-lg px-4">立即報名</a>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- 左右切換按鈕 -->
+        <button class="carousel-control-prev" type="button" data-bs-target="#heroCarousel" data-bs-slide="prev">
+            <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+            <span class="visually-hidden">上一張</span>
+        </button>
+        <button class="carousel-control-next" type="button" data-bs-target="#heroCarousel" data-bs-slide="next">
+            <span class="carousel-control-next-icon" aria-hidden="true"></span>
+            <span class="visually-hidden">下一張</span>
+        </button>
+    </div>
+
+    <!-- ========== 酒款分類（滿版） ==========
+         不放進 .container，寬度才會貼齊整個螢幕 -->
+    <section id="categories" class="bg-dark text-white">
+
+        <!-- 區塊標題 -->
+        <div class="text-center py-5 px-3">
+            <p class="eyebrow text-warning small mb-2">OUR SPIRITS</p>
+            <h2 class="fw-bold">酒款分類</h2>
+            <p class="text-white-50 mb-0">六大基酒，找到屬於你的那一杯</p>
+        </div>
+
+        <!-- g-0：拿掉欄與欄之間的間距，讓圖片緊緊相連
+             row-cols-2 / row-cols-md-3 / row-cols-xl-6：手機一列 2 格、平板 3 格、大螢幕 6 格 -->
+        <div class="row g-0 row-cols-2 row-cols-md-3 row-cols-xl-6">
+
+            <!-- 每一格的結構：
+                 .ratio：固定長寬比的容器，裡面的子元素會自動撐滿（--bs-aspect-ratio: 133% 就是 3:4 直式）
+                 .overflow-hidden：圖片放大時不會超出格子
+                 .stretched-link：讓整格都可以點，不只是文字 -->
+            <div class="col">
+                <div class="category-tile ratio overflow-hidden" style="--bs-aspect-ratio: 133%;">
+                    <img src="https://images.unsplash.com/photo-1621873495884-845a939892d1?w=640&q=80&auto=format&fit=crop"
+                        alt="加了橙皮的威士忌調酒">
+                    <div class="category-label d-flex flex-column justify-content-end text-center p-3">
+                        <small class="eyebrow text-warning">WHISKY</small>
+                        <h3 class="h4 fw-bold my-1">威士忌</h3>
+                        <small class="text-white-50">煙燻・橡木・麥芽香</small>
+                        <a href="#" class="stretched-link"><span class="visually-hidden">瀏覽威士忌</span></a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col">
+                <div class="category-tile ratio overflow-hidden" style="--bs-aspect-ratio: 133%;">
+                    <img src="https://images.unsplash.com/photo-1551751299-1b51cab2694c?w=640&q=80&auto=format&fit=crop"
+                        alt="琥珀色的酒加冰塊">
+                    <div class="category-label d-flex flex-column justify-content-end text-center p-3">
+                        <small class="eyebrow text-warning">BRANDY</small>
+                        <h3 class="h4 fw-bold my-1">白蘭地</h3>
+                        <small class="text-white-50">果香・圓潤・餐後酒</small>
+                        <a href="#" class="stretched-link"><span class="visually-hidden">瀏覽白蘭地</span></a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col">
+                <div class="category-tile ratio overflow-hidden" style="--bs-aspect-ratio: 133%;">
+                    <img src="https://images.unsplash.com/photo-1546171753-97d7676e4602?w=640&q=80&auto=format&fit=crop"
+                        alt="加了萊姆的琴通寧">
+                    <div class="category-label d-flex flex-column justify-content-end text-center p-3">
+                        <small class="eyebrow text-warning">GIN</small>
+                        <h3 class="h4 fw-bold my-1">琴酒</h3>
+                        <small class="text-white-50">杜松子・草本・清爽</small>
+                        <a href="#" class="stretched-link"><span class="visually-hidden">瀏覽琴酒</span></a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col">
+                <div class="category-tile ratio overflow-hidden" style="--bs-aspect-ratio: 133%;">
+                    <img src="https://images.unsplash.com/photo-1609345265499-2133bbeb6ce5?w=640&q=80&auto=format&fit=crop"
+                        alt="放滿薄荷的莫希托">
+                    <div class="category-label d-flex flex-column justify-content-end text-center p-3">
+                        <small class="eyebrow text-warning">RUM</small>
+                        <h3 class="h4 fw-bold my-1">蘭姆酒</h3>
+                        <small class="text-white-50">甘蔗・香草・熱帶風</small>
+                        <a href="#" class="stretched-link"><span class="visually-hidden">瀏覽蘭姆酒</span></a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col">
+                <div class="category-tile ratio overflow-hidden" style="--bs-aspect-ratio: 133%;">
+                    <img src="https://images.unsplash.com/photo-1575023782549-62ca0d244b39?w=640&q=80&auto=format&fit=crop"
+                        alt="放了橄欖的馬丁尼">
+                    <div class="category-label d-flex flex-column justify-content-end text-center p-3">
+                        <small class="eyebrow text-warning">VODKA</small>
+                        <h3 class="h4 fw-bold my-1">伏特加</h3>
+                        <small class="text-white-50">純淨・俐落・百搭</small>
+                        <a href="#" class="stretched-link"><span class="visually-hidden">瀏覽伏特加</span></a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col">
+                <div class="category-tile ratio overflow-hidden" style="--bs-aspect-ratio: 133%;">
+                    <img src="https://images.unsplash.com/photo-1544145945-f90425340c7e?w=640&q=80&auto=format&fit=crop"
+                        alt="三杯瑪格麗特">
+                    <div class="category-label d-flex flex-column justify-content-end text-center p-3">
+                        <small class="eyebrow text-warning">TEQUILA</small>
+                        <h3 class="h4 fw-bold my-1">龍舌蘭</h3>
+                        <small class="text-white-50">龍舌蘭草・辛香・熱情</small>
+                        <a href="#" class="stretched-link"><span class="visually-hidden">瀏覽龍舌蘭</span></a>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- 之後的內容從這裡往下加 -->
+
+    <script src="./bootstrap.bundle.min.js"></script>
+    <!-- <script src='https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.9/js/bootstrap.esm.js'
+        integrity='sha512-MA35OUoqeyGjLnBt+VV+G09wIjX2XOZouKONsamE4RpX5vN3wQC5mGdubNRpYKdAgBgjEDpjIN7M/JlClYv03g=='
+        crossorigin='anonymous'></script> -->
+</body>
+
+</html>
