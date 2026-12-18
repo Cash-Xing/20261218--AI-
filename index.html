@@ -196,6 +196,63 @@
             transform: scale(1.06);
         }
 
+        /* ----- 精選酒款：產地國旗（flagcdn 圖片） ----- */
+        .flag {
+            width: 20px;
+            height: auto;
+            vertical-align: -1px;
+            box-shadow: 0 0 0 1px rgba(0, 0, 0, .12);   /* 白色國旗才看得到邊界 */
+        }
+
+        /* ----- 品飲活動：分享連結會跳到 #event-1 這種位置 ----- */
+        .event-card {
+            scroll-margin-top: 72px;
+        }
+
+        /* :target：網址 # 後面指到的那張卡片，加上強調色外框 */
+        .event-card:target {
+            box-shadow: 0 0 0 3px rgba(var(--bs-warning-rgb), .7) !important;
+        }
+
+        /* ----- 酒款百科（Offcanvas） ----- */
+        .wiki-img {
+            max-height: 260px;
+            object-fit: cover;
+        }
+
+        /* ----- 店內音樂 ----- */
+        .music-play {
+            width: 44px;
+            height: 44px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0;
+            font-size: 1.25rem;
+            flex-shrink: 0;
+        }
+
+        /* 曲目按鈕：深色半透明底，正在播放的那首用強調色外框 */
+        .track {
+            background-color: rgba(255, 255, 255, .04);
+            border: 1px solid rgba(255, 255, 255, .1);
+            color: inherit;
+            transition: background-color .2s ease, border-color .2s ease;
+        }
+
+        .track:hover {
+            background-color: rgba(255, 255, 255, .08);
+        }
+
+        .track.active {
+            border-color: rgb(var(--bs-warning-rgb));
+            background-color: rgba(var(--bs-warning-rgb), .12);
+        }
+
+        .track img {
+            object-fit: cover;
+        }
+
         /* ----- 調酒配方 ----- */
         /* 載入中、找不到的訊息區：留一點高度，卡片出現時畫面不會跳太多 */
         #cocktailStatus:not(:empty) {
@@ -521,7 +578,7 @@
         <div class="text-center py-5 px-3">
             <p class="eyebrow text-warning small mb-2">OUR SPIRITS</p>
             <h2 class="fw-bold">酒款分類</h2>
-            <p class="text-white-50 mb-0">六大基酒，找到屬於你的那一杯</p>
+            <p class="text-white-50 mb-0">六大基酒，找到屬於你的那一杯・<i class="bi bi-book me-1" aria-hidden="true"></i>點圖片看百科介紹</p>
         </div>
 
         <!-- g-0：拿掉欄與欄之間的間距，讓圖片緊緊相連
@@ -531,7 +588,8 @@
             <!-- 每一格的結構：
                  .ratio：固定長寬比的容器，裡面的子元素會自動撐滿（--bs-aspect-ratio: 133% 就是 3:4 直式）
                  .overflow-hidden：圖片放大時不會超出格子
-                 .stretched-link：讓整格都可以點，不只是文字 -->
+                 .stretched-link：讓整格都可以點，不只是文字
+                 data-bs-toggle="offcanvas"：點了打開右側的維基百科介紹；data-wiki 是維基百科的條目名稱 -->
             <div class="col">
                 <div class="category-tile ratio overflow-hidden" style="--bs-aspect-ratio: 133%;">
                     <img src="https://images.unsplash.com/photo-1621873495884-845a939892d1?w=640&q=80&auto=format&fit=crop"
@@ -540,7 +598,7 @@
                         <small class="eyebrow text-warning">WHISKY</small>
                         <h3 class="h4 fw-bold my-1">威士忌</h3>
                         <small class="text-white-50">煙燻・橡木・麥芽香</small>
-                        <a href="#" class="stretched-link"><span class="visually-hidden">瀏覽威士忌</span></a>
+                        <a href="#" class="stretched-link" data-bs-toggle="offcanvas" data-bs-target="#wikiOffcanvas" data-wiki="威士忌" data-name="威士忌"><span class="visually-hidden">認識威士忌（維基百科）</span></a>
                     </div>
                 </div>
             </div>
@@ -553,7 +611,7 @@
                         <small class="eyebrow text-warning">BRANDY</small>
                         <h3 class="h4 fw-bold my-1">白蘭地</h3>
                         <small class="text-white-50">果香・圓潤・餐後酒</small>
-                        <a href="#" class="stretched-link"><span class="visually-hidden">瀏覽白蘭地</span></a>
+                        <a href="#" class="stretched-link" data-bs-toggle="offcanvas" data-bs-target="#wikiOffcanvas" data-wiki="白蘭地" data-name="白蘭地"><span class="visually-hidden">認識白蘭地（維基百科）</span></a>
                     </div>
                 </div>
             </div>
@@ -566,7 +624,7 @@
                         <small class="eyebrow text-warning">GIN</small>
                         <h3 class="h4 fw-bold my-1">琴酒</h3>
                         <small class="text-white-50">杜松子・草本・清爽</small>
-                        <a href="#" class="stretched-link"><span class="visually-hidden">瀏覽琴酒</span></a>
+                        <a href="#" class="stretched-link" data-bs-toggle="offcanvas" data-bs-target="#wikiOffcanvas" data-wiki="琴酒" data-name="琴酒"><span class="visually-hidden">認識琴酒（維基百科）</span></a>
                     </div>
                 </div>
             </div>
@@ -579,7 +637,7 @@
                         <small class="eyebrow text-warning">RUM</small>
                         <h3 class="h4 fw-bold my-1">蘭姆酒</h3>
                         <small class="text-white-50">甘蔗・香草・熱帶風</small>
-                        <a href="#" class="stretched-link"><span class="visually-hidden">瀏覽蘭姆酒</span></a>
+                        <a href="#" class="stretched-link" data-bs-toggle="offcanvas" data-bs-target="#wikiOffcanvas" data-wiki="蘭姆酒" data-name="蘭姆酒"><span class="visually-hidden">認識蘭姆酒（維基百科）</span></a>
                     </div>
                 </div>
             </div>
@@ -592,7 +650,7 @@
                         <small class="eyebrow text-warning">VODKA</small>
                         <h3 class="h4 fw-bold my-1">伏特加</h3>
                         <small class="text-white-50">純淨・俐落・百搭</small>
-                        <a href="#" class="stretched-link"><span class="visually-hidden">瀏覽伏特加</span></a>
+                        <a href="#" class="stretched-link" data-bs-toggle="offcanvas" data-bs-target="#wikiOffcanvas" data-wiki="伏特加" data-name="伏特加"><span class="visually-hidden">認識伏特加（維基百科）</span></a>
                     </div>
                 </div>
             </div>
@@ -605,7 +663,7 @@
                         <small class="eyebrow text-warning">TEQUILA</small>
                         <h3 class="h4 fw-bold my-1">龍舌蘭</h3>
                         <small class="text-white-50">龍舌蘭草・辛香・熱情</small>
-                        <a href="#" class="stretched-link"><span class="visually-hidden">瀏覽龍舌蘭</span></a>
+                        <a href="#" class="stretched-link" data-bs-toggle="offcanvas" data-bs-target="#wikiOffcanvas" data-wiki="龍舌蘭酒" data-name="龍舌蘭"><span class="visually-hidden">認識龍舌蘭（維基百科）</span></a>
                     </div>
                 </div>
             </div>
@@ -621,13 +679,28 @@
 
             <!-- 區塊標題：左邊標題、右邊「查看全部」
                  d-flex + justify-content-between：把兩個元素推到左右兩端 -->
-            <div class="d-flex justify-content-between align-items-end mb-4">
+            <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
                 <div>
                     <p class="eyebrow text-warning small fw-bold mb-1">DECEMBER PICKS</p>
                     <h2 class="fw-bold mb-0">本月精選酒款</h2>
                 </div>
-                <a href="#" class="link-dark text-decoration-none fw-bold text-nowrap">查看全部<i class="bi bi-arrow-right ms-1" aria-hidden="true"></i></a>
+                <div class="d-flex flex-wrap align-items-center gap-3">
+                    <!-- 幣別切換（串接 ExchangeRate-API）：btn-check 讓 radio 看起來像按鈕 -->
+                    <div class="btn-group btn-group-sm" role="group" aria-label="顯示幣別">
+                        <input type="radio" class="btn-check" name="currency" id="curTWD" value="TWD" checked>
+                        <label class="btn btn-outline-dark" for="curTWD">NT$</label>
+                        <input type="radio" class="btn-check" name="currency" id="curUSD" value="USD">
+                        <label class="btn btn-outline-dark" for="curUSD">US$</label>
+                        <input type="radio" class="btn-check" name="currency" id="curJPY" value="JPY">
+                        <label class="btn btn-outline-dark" for="curJPY">JP¥</label>
+                        <input type="radio" class="btn-check" name="currency" id="curEUR" value="EUR">
+                        <label class="btn btn-outline-dark" for="curEUR">€</label>
+                    </div>
+                    <a href="#" class="link-dark text-decoration-none fw-bold text-nowrap">查看全部<i class="bi bi-arrow-right ms-1" aria-hidden="true"></i></a>
+                </div>
             </div>
+            <!-- 換成外幣時顯示匯率來源與更新時間 -->
+            <p class="small text-muted mb-3 d-none" id="rateNote" aria-live="polite"></p>
 
             <!-- row-cols-1 / sm-2 / lg-4：手機 1 欄、小平板 2 欄、電腦 4 欄；g-4：卡片間距 -->
             <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-4 g-4">
@@ -648,10 +721,10 @@
                                 aria-label="加入收藏"><i class="bi bi-heart" aria-hidden="true"></i></button>
                         </div>
                         <div class="card-body">
-                            <small class="text-muted">蘇格蘭高地 · 700ml · 40%</small>
+                            <small class="text-muted"><img src="https://flagcdn.com/w20/gb-sct.png" srcset="https://flagcdn.com/w40/gb-sct.png 2x" alt="" class="flag me-1">蘇格蘭高地 · 700ml · 40%</small>
                             <h3 class="h5 card-title fw-bold mt-1">高地之霧 12 年單一麥芽威士忌</h3>
                             <p class="small mb-2"><span class="text-warning"><i class="bi bi-star-fill" aria-hidden="true"></i><i class="bi bi-star-fill" aria-hidden="true"></i><i class="bi bi-star-fill" aria-hidden="true"></i><i class="bi bi-star-fill" aria-hidden="true"></i><i class="bi bi-star-fill" aria-hidden="true"></i></span> <span class="text-muted">4.9（128）</span></p>
-                            <p class="fs-5 fw-bold mb-0">NT$ 2,680</p>
+                            <p class="fs-5 fw-bold mb-0"><span class="price" data-twd="2680">NT$ 2,680</span></p>
                         </div>
                         <div class="card-footer bg-white border-0 pt-0 pb-3">
                             <div class="d-grid">
@@ -673,11 +746,11 @@
                                 aria-label="加入收藏"><i class="bi bi-heart" aria-hidden="true"></i></button>
                         </div>
                         <div class="card-body">
-                            <small class="text-muted">法國干邑 · 700ml · 40%</small>
+                            <small class="text-muted"><img src="https://flagcdn.com/w20/fr.png" srcset="https://flagcdn.com/w40/fr.png 2x" alt="" class="flag me-1">法國干邑 · 700ml · 40%</small>
                             <h3 class="h5 card-title fw-bold mt-1">金色葡萄園 VSOP 干邑白蘭地</h3>
                             <p class="small mb-2"><span class="text-warning"><i class="bi bi-star-fill" aria-hidden="true"></i><i class="bi bi-star-fill" aria-hidden="true"></i><i class="bi bi-star-fill" aria-hidden="true"></i><i class="bi bi-star-fill" aria-hidden="true"></i><i class="bi bi-star-half" aria-hidden="true"></i></span> <span class="text-muted">4.6（74）</span></p>
                             <!-- 特價：原價用 <del> 刪除線，特價用紅字 -->
-                            <p class="fs-5 fw-bold text-danger mb-0">NT$ 1,930 <del class="fs-6 fw-normal text-muted">NT$ 2,280</del></p>
+                            <p class="fs-5 fw-bold text-danger mb-0"><span class="price" data-twd="1930">NT$ 1,930</span> <del class="fs-6 fw-normal text-muted"><span class="price" data-twd="2280">NT$ 2,280</span></del></p>
                         </div>
                         <div class="card-footer bg-white border-0 pt-0 pb-3">
                             <div class="d-grid">
@@ -698,10 +771,10 @@
                                 aria-label="加入收藏"><i class="bi bi-heart" aria-hidden="true"></i></button>
                         </div>
                         <div class="card-body">
-                            <small class="text-muted">英國倫敦 · 700ml · 43%</small>
+                            <small class="text-muted"><img src="https://flagcdn.com/w20/gb.png" srcset="https://flagcdn.com/w40/gb.png 2x" alt="" class="flag me-1">英國倫敦 · 700ml · 43%</small>
                             <h3 class="h5 card-title fw-bold mt-1">倫敦晨霧 乾型琴酒</h3>
                             <p class="small mb-2"><span class="text-warning"><i class="bi bi-star-fill" aria-hidden="true"></i><i class="bi bi-star-fill" aria-hidden="true"></i><i class="bi bi-star-fill" aria-hidden="true"></i><i class="bi bi-star-fill" aria-hidden="true"></i><i class="bi bi-star-half" aria-hidden="true"></i></span> <span class="text-muted">4.5（96）</span></p>
-                            <p class="fs-5 fw-bold mb-0">NT$ 1,180</p>
+                            <p class="fs-5 fw-bold mb-0"><span class="price" data-twd="1180">NT$ 1,180</span></p>
                         </div>
                         <div class="card-footer bg-white border-0 pt-0 pb-3">
                             <div class="d-grid">
@@ -727,10 +800,10 @@
                                 aria-label="加入收藏"><i class="bi bi-heart" aria-hidden="true"></i></button>
                         </div>
                         <div class="card-body">
-                            <small class="text-muted">台灣宜蘭 · 500ml · 45%</small>
+                            <small class="text-muted"><img src="https://flagcdn.com/w20/tw.png" srcset="https://flagcdn.com/w40/tw.png 2x" alt="" class="flag me-1">台灣宜蘭 · 500ml · 45%</small>
                             <h3 class="h5 card-title fw-bold mt-1">山茶花 精釀琴酒</h3>
                             <p class="small mb-2"><span class="text-warning"><i class="bi bi-star-fill" aria-hidden="true"></i><i class="bi bi-star-fill" aria-hidden="true"></i><i class="bi bi-star-fill" aria-hidden="true"></i><i class="bi bi-star-fill" aria-hidden="true"></i><i class="bi bi-star-fill" aria-hidden="true"></i></span> <span class="text-muted">4.8（31）</span></p>
-                            <p class="fs-5 fw-bold mb-0">NT$ 1,580</p>
+                            <p class="fs-5 fw-bold mb-0"><span class="price" data-twd="1580">NT$ 1,580</span></p>
                         </div>
                         <div class="card-footer bg-white border-0 pt-0 pb-3">
                             <div class="d-grid">
@@ -751,10 +824,10 @@
                                 aria-label="加入收藏"><i class="bi bi-heart" aria-hidden="true"></i></button>
                         </div>
                         <div class="card-body">
-                            <small class="text-muted">牙買加 · 700ml · 40%</small>
+                            <small class="text-muted"><img src="https://flagcdn.com/w20/jm.png" srcset="https://flagcdn.com/w40/jm.png 2x" alt="" class="flag me-1">牙買加 · 700ml · 40%</small>
                             <h3 class="h5 card-title fw-bold mt-1">加勒比陽光 黑蘭姆酒</h3>
                             <p class="small mb-2"><span class="text-warning"><i class="bi bi-star-fill" aria-hidden="true"></i><i class="bi bi-star-fill" aria-hidden="true"></i><i class="bi bi-star-fill" aria-hidden="true"></i><i class="bi bi-star-fill" aria-hidden="true"></i><i class="bi bi-star-half" aria-hidden="true"></i></span> <span class="text-muted">4.4（58）</span></p>
-                            <p class="fs-5 fw-bold mb-0">NT$ 980</p>
+                            <p class="fs-5 fw-bold mb-0"><span class="price" data-twd="980">NT$ 980</span></p>
                         </div>
                         <div class="card-footer bg-white border-0 pt-0 pb-3">
                             <div class="d-grid">
@@ -776,10 +849,10 @@
                                 aria-label="加入收藏"><i class="bi bi-heart" aria-hidden="true"></i></button>
                         </div>
                         <div class="card-body">
-                            <small class="text-muted">波蘭 · 700ml · 40%</small>
+                            <small class="text-muted"><img src="https://flagcdn.com/w20/pl.png" srcset="https://flagcdn.com/w40/pl.png 2x" alt="" class="flag me-1">波蘭 · 700ml · 40%</small>
                             <h3 class="h5 card-title fw-bold mt-1">北境冰原 伏特加</h3>
                             <p class="small mb-2"><span class="text-warning"><i class="bi bi-star-fill" aria-hidden="true"></i><i class="bi bi-star-fill" aria-hidden="true"></i><i class="bi bi-star-fill" aria-hidden="true"></i><i class="bi bi-star-fill" aria-hidden="true"></i><i class="bi bi-star-half" aria-hidden="true"></i></span> <span class="text-muted">4.3（102）</span></p>
-                            <p class="fs-5 fw-bold text-danger mb-0">NT$ 790 <del class="fs-6 fw-normal text-muted">NT$ 880</del></p>
+                            <p class="fs-5 fw-bold text-danger mb-0"><span class="price" data-twd="790">NT$ 790</span> <del class="fs-6 fw-normal text-muted"><span class="price" data-twd="880">NT$ 880</span></del></p>
                         </div>
                         <div class="card-footer bg-white border-0 pt-0 pb-3">
                             <div class="d-grid">
@@ -801,10 +874,10 @@
                                 aria-label="加入收藏"><i class="bi bi-heart" aria-hidden="true"></i></button>
                         </div>
                         <div class="card-body">
-                            <small class="text-muted">墨西哥哈利斯科 · 750ml · 38%</small>
+                            <small class="text-muted"><img src="https://flagcdn.com/w20/mx.png" srcset="https://flagcdn.com/w40/mx.png 2x" alt="" class="flag me-1">墨西哥哈利斯科 · 750ml · 38%</small>
                             <h3 class="h5 card-title fw-bold mt-1">沙漠之心 Reposado 龍舌蘭</h3>
                             <p class="small mb-2"><span class="text-warning"><i class="bi bi-star-fill" aria-hidden="true"></i><i class="bi bi-star-fill" aria-hidden="true"></i><i class="bi bi-star-fill" aria-hidden="true"></i><i class="bi bi-star-fill" aria-hidden="true"></i><i class="bi bi-star-half" aria-hidden="true"></i></span> <span class="text-muted">4.7（65）</span></p>
-                            <p class="fs-5 fw-bold mb-0">NT$ 1,680</p>
+                            <p class="fs-5 fw-bold mb-0"><span class="price" data-twd="1680">NT$ 1,680</span></p>
                         </div>
                         <div class="card-footer bg-white border-0 pt-0 pb-3">
                             <div class="d-grid">
@@ -829,7 +902,7 @@
                             <small class="text-muted">禮盒 · 3 × 200ml</small>
                             <h3 class="h5 card-title fw-bold mt-1">品酒入門三入禮盒</h3>
                             <p class="small mb-2"><span class="text-warning"><i class="bi bi-star-fill" aria-hidden="true"></i><i class="bi bi-star-fill" aria-hidden="true"></i><i class="bi bi-star-fill" aria-hidden="true"></i><i class="bi bi-star-fill" aria-hidden="true"></i><i class="bi bi-star-fill" aria-hidden="true"></i></span> <span class="text-muted">4.9（42）</span></p>
-                            <p class="fs-5 fw-bold mb-0">NT$ 1,880</p>
+                            <p class="fs-5 fw-bold mb-0"><span class="price" data-twd="1880">NT$ 1,880</span></p>
                         </div>
                         <div class="card-footer bg-white border-0 pt-0 pb-3">
                             <!-- 這張換成另一種按鈕顏色，當作比較 -->
@@ -918,6 +991,10 @@
                             天氣資料：<a href="https://open-meteo.com/" target="_blank" rel="noopener" class="link-dark">Open-Meteo</a>
                         </p>
                     </div>
+                </div>
+                <!-- Happy Hour 倒數：用同一次天氣查詢拿到的日落時間計算（每秒更新） -->
+                <div class="card-footer bg-warning text-dark border-0 py-2 px-4 small fw-bold" id="happyHour">
+                    <i class="bi bi-sunset me-1" aria-hidden="true"></i>Happy Hour：每天日落起 2 小時，全品項調酒 9 折
                 </div>
             </div>
 
@@ -1122,7 +1199,7 @@
                      卡片裡面再放一個 row g-0，切成「左：日期」「右：內容」兩欄
                      右欄用 d-flex flex-column + mt-auto，把名額和按鈕推到最下面 -->
                 <div class="col">
-                    <div class="card event-card h-100 border-0 shadow-sm overflow-hidden">
+                    <div class="card event-card h-100 border-0 shadow-sm overflow-hidden" id="event-1" data-date="2026-12-26" data-title="蘇格蘭威士忌入門品飲會">
                         <div class="row g-0 h-100">
                             <!-- 日期 -->
                             <div class="col-3 col-md-2 col-xl-3 bg-dark text-white d-flex flex-column align-items-center justify-content-center py-3">
@@ -1133,9 +1210,11 @@
                             <!-- 內容 -->
                             <div class="col">
                                 <div class="card-body d-flex flex-column h-100">
-                                    <div class="mb-2">
+                                    <div class="mb-2 d-flex flex-wrap align-items-center gap-1 event-badges">
                                         <span class="badge bg-warning text-dark">威士忌</span>
                                         <span class="badge bg-white text-dark border">入門</span>
+                                        <button type="button" class="btn btn-outline-secondary btn-sm ms-auto py-0 px-2" data-bs-toggle="modal"
+                                            data-bs-target="#shareModal" aria-label="用 QR code 分享這場活動"><i class="bi bi-qr-code" aria-hidden="true"></i></button>
                                     </div>
                                     <h3 class="h5 fw-bold">蘇格蘭威士忌入門品飲會</h3>
                                     <!-- list-inline：讓清單項目橫向排列 -->
@@ -1166,7 +1245,7 @@
 
                 <!-- 即將額滿：進度條與標籤改成紅色 -->
                 <div class="col">
-                    <div class="card event-card h-100 border-0 shadow-sm overflow-hidden">
+                    <div class="card event-card h-100 border-0 shadow-sm overflow-hidden" id="event-2" data-date="2027-01-09" data-title="艾雷島泥煤風味之夜">
                         <div class="row g-0 h-100">
                             <div class="col-3 col-md-2 col-xl-3 bg-dark text-white d-flex flex-column align-items-center justify-content-center py-3">
                                 <small class="text-warning fw-bold">JAN</small>
@@ -1175,10 +1254,12 @@
                             </div>
                             <div class="col">
                                 <div class="card-body d-flex flex-column h-100">
-                                    <div class="mb-2">
+                                    <div class="mb-2 d-flex flex-wrap align-items-center gap-1 event-badges">
                                         <span class="badge bg-warning text-dark">威士忌</span>
                                         <span class="badge bg-white text-dark border">進階</span>
                                         <span class="badge bg-danger">即將額滿</span>
+                                        <button type="button" class="btn btn-outline-secondary btn-sm ms-auto py-0 px-2" data-bs-toggle="modal"
+                                            data-bs-target="#shareModal" aria-label="用 QR code 分享這場活動"><i class="bi bi-qr-code" aria-hidden="true"></i></button>
                                     </div>
                                     <h3 class="h5 fw-bold">艾雷島泥煤風味之夜</h3>
                                     <ul class="list-inline small text-muted mb-3">
@@ -1206,7 +1287,7 @@
                 </div>
 
                 <div class="col">
-                    <div class="card event-card h-100 border-0 shadow-sm overflow-hidden">
+                    <div class="card event-card h-100 border-0 shadow-sm overflow-hidden" id="event-3" data-date="2027-01-16" data-title="琴酒調酒手作課：從琴通寧到內格羅尼">
                         <div class="row g-0 h-100">
                             <div class="col-3 col-md-2 col-xl-3 bg-dark text-white d-flex flex-column align-items-center justify-content-center py-3">
                                 <small class="text-warning fw-bold">JAN</small>
@@ -1215,9 +1296,11 @@
                             </div>
                             <div class="col">
                                 <div class="card-body d-flex flex-column h-100">
-                                    <div class="mb-2">
+                                    <div class="mb-2 d-flex flex-wrap align-items-center gap-1 event-badges">
                                         <span class="badge bg-info text-dark">琴酒</span>
                                         <span class="badge bg-white text-dark border">手作課</span>
+                                        <button type="button" class="btn btn-outline-secondary btn-sm ms-auto py-0 px-2" data-bs-toggle="modal"
+                                            data-bs-target="#shareModal" aria-label="用 QR code 分享這場活動"><i class="bi bi-qr-code" aria-hidden="true"></i></button>
                                     </div>
                                     <h3 class="h5 fw-bold">琴酒調酒手作課：從琴通寧到內格羅尼</h3>
                                     <ul class="list-inline small text-muted mb-3">
@@ -1246,7 +1329,7 @@
 
                 <!-- 已額滿：按鈕加上 disabled，不能點 -->
                 <div class="col">
-                    <div class="card event-card h-100 border-0 shadow-sm overflow-hidden">
+                    <div class="card event-card h-100 border-0 shadow-sm overflow-hidden" id="event-4" data-date="2027-01-23" data-title="干邑白蘭地 × 手工巧克力餐搭">
                         <div class="row g-0 h-100">
                             <div class="col-3 col-md-2 col-xl-3 bg-secondary text-white d-flex flex-column align-items-center justify-content-center py-3">
                                 <small class="fw-bold">JAN</small>
@@ -1255,10 +1338,12 @@
                             </div>
                             <div class="col">
                                 <div class="card-body d-flex flex-column h-100">
-                                    <div class="mb-2">
+                                    <div class="mb-2 d-flex flex-wrap align-items-center gap-1 event-badges">
                                         <span class="badge bg-warning text-dark">白蘭地</span>
                                         <span class="badge bg-white text-dark border">餐搭</span>
                                         <span class="badge bg-secondary"><i class="bi bi-x-circle me-1" aria-hidden="true"></i>已額滿</span>
+                                        <button type="button" class="btn btn-outline-secondary btn-sm ms-auto py-0 px-2" data-bs-toggle="modal"
+                                            data-bs-target="#shareModal" aria-label="用 QR code 分享這場活動"><i class="bi bi-qr-code" aria-hidden="true"></i></button>
                                     </div>
                                     <h3 class="h5 fw-bold text-muted">干邑白蘭地 × 手工巧克力餐搭</h3>
                                     <ul class="list-inline small text-muted mb-3">
@@ -1286,7 +1371,7 @@
                 </div>
 
                 <div class="col">
-                    <div class="card event-card h-100 border-0 shadow-sm overflow-hidden">
+                    <div class="card event-card h-100 border-0 shadow-sm overflow-hidden" id="event-5" data-date="2027-01-30" data-title="龍舌蘭與墨西哥小點之夜">
                         <div class="row g-0 h-100">
                             <div class="col-3 col-md-2 col-xl-3 bg-dark text-white d-flex flex-column align-items-center justify-content-center py-3">
                                 <small class="text-warning fw-bold">JAN</small>
@@ -1295,10 +1380,12 @@
                             </div>
                             <div class="col">
                                 <div class="card-body d-flex flex-column h-100">
-                                    <div class="mb-2">
+                                    <div class="mb-2 d-flex flex-wrap align-items-center gap-1 event-badges">
                                         <span class="badge bg-success">龍舌蘭</span>
                                         <span class="badge bg-white text-dark border">入門</span>
                                         <span class="badge bg-primary"><i class="bi bi-tag me-1" aria-hidden="true"></i>早鳥 9 折</span>
+                                        <button type="button" class="btn btn-outline-secondary btn-sm ms-auto py-0 px-2" data-bs-toggle="modal"
+                                            data-bs-target="#shareModal" aria-label="用 QR code 分享這場活動"><i class="bi bi-qr-code" aria-hidden="true"></i></button>
                                     </div>
                                     <h3 class="h5 fw-bold">龍舌蘭與墨西哥小點之夜</h3>
                                     <ul class="list-inline small text-muted mb-3">
@@ -1326,7 +1413,7 @@
                 </div>
 
                 <div class="col">
-                    <div class="card event-card h-100 border-0 shadow-sm overflow-hidden">
+                    <div class="card event-card h-100 border-0 shadow-sm overflow-hidden" id="event-6" data-date="2027-02-13" data-title="情人節前夕：雙人調酒約會課">
                         <div class="row g-0 h-100">
                             <div class="col-3 col-md-2 col-xl-3 bg-dark text-white d-flex flex-column align-items-center justify-content-center py-3">
                                 <small class="text-warning fw-bold">FEB</small>
@@ -1335,9 +1422,11 @@
                             </div>
                             <div class="col">
                                 <div class="card-body d-flex flex-column h-100">
-                                    <div class="mb-2">
+                                    <div class="mb-2 d-flex flex-wrap align-items-center gap-1 event-badges">
                                         <span class="badge bg-danger">調酒</span>
                                         <span class="badge bg-white text-dark border">雙人</span>
+                                        <button type="button" class="btn btn-outline-secondary btn-sm ms-auto py-0 px-2" data-bs-toggle="modal"
+                                            data-bs-target="#shareModal" aria-label="用 QR code 分享這場活動"><i class="bi bi-qr-code" aria-hidden="true"></i></button>
                                     </div>
                                     <h3 class="h5 fw-bold">情人節前夕：雙人調酒約會課</h3>
                                     <ul class="list-inline small text-muted mb-3">
@@ -1378,6 +1467,64 @@
         </div>
     </section>
 
+    <!-- ========== 店內音樂（串接 iTunes Search API） ==========
+         選一種風格 → 向 iTunes 搜尋那位音樂家的歌 → 產生曲目清單；點曲目用 <audio> 播放 30 秒試聽
+         只有一個 <audio> 元素，所有曲目共用，換歌時只要換掉它的 src -->
+    <section id="music" class="bg-dark text-white py-5">
+        <div class="container-fluid px-3 px-lg-5">
+            <div class="row g-4 g-lg-5">
+
+                <!-- 左：標題、風格選擇、正在播放 -->
+                <div class="col-lg-4">
+                    <p class="eyebrow text-warning small fw-bold mb-1">NOW PLAYING</p>
+                    <h2 class="fw-bold">店內音樂</h2>
+                    <p class="text-white-50">門市每晚播放的歌單，挑一種風格先試聽 30 秒。</p>
+
+                    <div class="d-flex flex-wrap gap-2 mb-4" role="group" aria-label="音樂風格">
+                        <input type="radio" class="btn-check" name="musicGenre" id="genreJazz" value="Bill Evans Trio" checked>
+                        <label class="btn btn-outline-light btn-sm rounded-pill" for="genreJazz">爵士鋼琴</label>
+                        <input type="radio" class="btn-check" name="musicGenre" id="genreTrumpet" value="Chet Baker">
+                        <label class="btn btn-outline-light btn-sm rounded-pill" for="genreTrumpet">爵士小號</label>
+                        <input type="radio" class="btn-check" name="musicGenre" id="genreBossa" value="Stan Getz Joao Gilberto">
+                        <label class="btn btn-outline-light btn-sm rounded-pill" for="genreBossa">巴薩諾瓦</label>
+                        <input type="radio" class="btn-check" name="musicGenre" id="genreBlues" value="B.B. King">
+                        <label class="btn btn-outline-light btn-sm rounded-pill" for="genreBlues">藍調</label>
+                        <input type="radio" class="btn-check" name="musicGenre" id="genreVocal" value="Norah Jones">
+                        <label class="btn btn-outline-light btn-sm rounded-pill" for="genreVocal">爵士女聲</label>
+                    </div>
+
+                    <!-- 正在播放 -->
+                    <div class="border border-secondary rounded p-3">
+                        <div class="d-flex align-items-center gap-3">
+                            <img src="" alt="" width="64" height="64" class="rounded d-none" id="nowArtwork">
+                            <div class="flex-grow-1 text-truncate">
+                                <small class="text-warning d-block"><i class="bi bi-music-note-beamed me-1" aria-hidden="true"></i>正在播放</small>
+                                <div class="fw-bold text-truncate" id="nowTitle">尚未播放</div>
+                                <small class="text-white-50 text-truncate d-block" id="nowArtist">點右邊的曲目開始試聽</small>
+                            </div>
+                            <button type="button" class="btn btn-warning rounded-circle music-play" id="musicToggle" aria-label="播放" disabled>
+                                <i class="bi bi-play-fill" aria-hidden="true"></i></button>
+                        </div>
+                        <div class="progress mt-3" style="height: 4px;">
+                            <div class="progress-bar bg-warning" id="musicProgress" role="progressbar" style="width: 0%;"
+                                aria-label="播放進度" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100"></div>
+                        </div>
+                    </div>
+                    <audio id="musicAudio" preload="none"></audio>
+                </div>
+
+                <!-- 右：曲目清單（由 JavaScript 產生） -->
+                <div class="col-lg-8">
+                    <div id="musicStatus" aria-live="polite"></div>
+                    <div class="row row-cols-1 row-cols-sm-2 g-2" id="musicList"></div>
+                    <p class="small text-white-50 mt-3 mb-0">
+                        <i class="bi bi-info-circle me-1" aria-hidden="true"></i>試聽與封面來自 <a href="https://www.apple.com/tw/apple-music/" target="_blank" rel="noopener" class="link-light">Apple Music</a>（iTunes Search API），每首 30 秒。
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
     <!-- ========== Footer 頁尾（滿版） ==========
          用 <footer> 標籤，告訴瀏覽器與搜尋引擎這是頁尾
          bg-black：比 bg-dark 更深的純黑，和上方深色區塊做出區隔 -->
@@ -1397,6 +1544,9 @@
                     <a class="d-inline-block fs-4 fw-bold text-warning text-decoration-none mb-2" href="#">🥃 橡木桶洋酒館</a>
                     <p class="small">嚴選世界各地的烈酒與精釀，<br>陪你慢慢認識每一杯酒背後的故事。</p>
                     <p class="small mb-0"><i class="bi bi-clock me-1" aria-hidden="true"></i>門市營業時間：每日 12:00–22:00</p>
+                    <!-- 由 JavaScript 依照台灣時間與國定假日資料（Taiwan Calendar）填入 -->
+                    <p class="small mb-0 mt-2" id="storeToday"></p>
+                    <p class="small mb-0 mt-1" id="nextHoliday"></p>
                 </div>
 
                 <!-- 快速連結：連到頁面上各區塊 -->
@@ -1409,6 +1559,7 @@
                         <li class="mb-2"><a href="#cocktails" class="link-light text-decoration-none">調酒配方</a></li>
                         <li class="mb-2"><a href="#knowledge" class="link-light text-decoration-none">品酒知識</a></li>
                         <li class="mb-2"><a href="#events" class="link-light text-decoration-none">品飲活動</a></li>
+                        <li class="mb-2"><a href="#music" class="link-light text-decoration-none">店內音樂</a></li>
                     </ul>
                 </div>
 
@@ -1445,7 +1596,12 @@
                  左邊的門市清單是「頁籤按鈕」，點哪一間，右邊就切換成那一間的地圖
                  用的是 List group 的頁籤功能：data-bs-toggle="list" + data-bs-target 指向地圖區塊的 id -->
             <div class="border-top border-secondary mt-4 pt-4" id="stores">
-                <h3 class="h6 text-white mb-3"><i class="bi bi-shop me-1" aria-hidden="true"></i>門市據點</h3>
+                <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+                    <h3 class="h6 text-white mb-0"><i class="bi bi-shop me-1" aria-hidden="true"></i>門市據點</h3>
+                    <!-- 用瀏覽器的 Geolocation 取得位置，再用 OSRM 計算開車距離與時間 -->
+                    <button type="button" class="btn btn-outline-warning btn-sm" id="nearestBtn">
+                        <i class="bi bi-crosshair me-1" aria-hidden="true"></i>找離我最近的門市</button>
+                </div>
                 <div class="row g-4">
 
                     <!-- 左：門市清單（頁籤按鈕） -->
@@ -1454,22 +1610,23 @@
                             <button type="button" class="list-group-item list-group-item-action active" id="tab-taipei"
                                 data-bs-toggle="list" data-bs-target="#map-taipei" role="tab"
                                 aria-controls="map-taipei" aria-selected="true">
-                                <strong class="d-block mb-1">台北信義門市</strong>
+                                <strong class="d-flex justify-content-between align-items-center gap-2 mb-1">台北信義門市<span class="badge rounded-pill bg-warning text-dark fw-normal d-none" data-distance="taipei"></span></strong>
                                 <small><i class="bi bi-geo-alt me-1" aria-hidden="true"></i>台北市信義區橡木路 1 號<br><i class="bi bi-telephone me-1" aria-hidden="true"></i>(02) 1234-5678</small>
                             </button>
                             <button type="button" class="list-group-item list-group-item-action" id="tab-taichung"
                                 data-bs-toggle="list" data-bs-target="#map-taichung" role="tab"
                                 aria-controls="map-taichung" aria-selected="false">
-                                <strong class="d-block mb-1">台中勤美門市</strong>
+                                <strong class="d-flex justify-content-between align-items-center gap-2 mb-1">台中勤美門市<span class="badge rounded-pill bg-warning text-dark fw-normal d-none" data-distance="taichung"></span></strong>
                                 <small><i class="bi bi-geo-alt me-1" aria-hidden="true"></i>台中市西區麥芽街 12 號<br><i class="bi bi-telephone me-1" aria-hidden="true"></i>(04) 1234-5678</small>
                             </button>
                             <button type="button" class="list-group-item list-group-item-action" id="tab-kaohsiung"
                                 data-bs-toggle="list" data-bs-target="#map-kaohsiung" role="tab"
                                 aria-controls="map-kaohsiung" aria-selected="false">
-                                <strong class="d-block mb-1">高雄駁二門市</strong>
+                                <strong class="d-flex justify-content-between align-items-center gap-2 mb-1">高雄駁二門市<span class="badge rounded-pill bg-warning text-dark fw-normal d-none" data-distance="kaohsiung"></span></strong>
                                 <small><i class="bi bi-geo-alt me-1" aria-hidden="true"></i>高雄市鹽埕區酒桶路 8 號<br><i class="bi bi-telephone me-1" aria-hidden="true"></i>(07) 1234-5678</small>
                             </button>
                         </div>
+                        <p class="small mt-3 mb-0" id="nearestStatus" aria-live="polite"></p>
                         <p class="small mt-3 mb-0">＊ 門市為練習用的虛構店家，地圖標示的是所在商圈的大概位置。</p>
                     </div>
 
@@ -1537,6 +1694,30 @@
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="關閉"></button>
                 </div>
                 <div class="modal-body" id="cocktailModalBody"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========== 酒款百科（Offcanvas，串接 Wikipedia REST API） ==========
+         Offcanvas：從畫面側邊滑出的面板；offcanvas-end 從右邊出來
+         打開前（show.bs.offcanvas 事件）用 event.relatedTarget 知道點的是哪一種酒 -->
+    <div class="offcanvas offcanvas-end bg-dark text-white" tabindex="-1" id="wikiOffcanvas" aria-labelledby="wikiTitle">
+        <div class="offcanvas-header border-bottom border-secondary">
+            <h2 class="offcanvas-title h5 fw-bold" id="wikiTitle">酒款百科</h2>
+            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas" aria-label="關閉"></button>
+        </div>
+        <div class="offcanvas-body" id="wikiBody"></div>
+    </div>
+
+    <!-- ========== 分享活動（Modal + QR code 圖片 API） ========== -->
+    <div class="modal fade" id="shareModal" tabindex="-1" aria-labelledby="shareTitle" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-sm">
+            <div class="modal-content text-center">
+                <div class="modal-header">
+                    <h2 class="modal-title h6 fw-bold" id="shareTitle"><i class="bi bi-qr-code me-1" aria-hidden="true"></i>分享活動</h2>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="關閉"></button>
+                </div>
+                <div class="modal-body" id="shareBody"></div>
             </div>
         </div>
     </div>
@@ -2151,6 +2332,7 @@
                 + '?latitude=' + store.lat + '&longitude=' + store.lng
                 + '&current=temperature_2m'
                 + '&hourly=temperature_2m,apparent_temperature,weather_code,precipitation_probability'
+                + '&daily=sunset'   // 每天的日落時間（給 Happy Hour 倒數用）
                 + '&forecast_days=2&timezone=Asia%2FTaipei';
 
             try {
@@ -2198,6 +2380,9 @@
 
                 // find()：找出第一條符合條件的規則
                 showTonightRule(TONIGHT_RULES.find(function (rule) { return rule.test(tonight); }));
+
+                // 今天、明天的日落時間，例如 "2026-12-18T17:07"（台灣時間）
+                setHappyHourSunsets(data.daily.sunset);
             } catch (error) {
                 if (requestId !== tonightRequestId) {
                     return;
@@ -2208,6 +2393,7 @@
                         <i class="bi bi-arrow-clockwise me-1" aria-hidden="true"></i>再試一次</button>`;
                 // 查不到天氣時，先推薦「涼爽」那一組經典款
                 showTonightRule(TONIGHT_RULES[3]);
+                setHappyHourSunsets(null);
                 document.getElementById('tonightReason').textContent = '暫時查不到天氣，先推薦幾款一年四季都好喝的經典調酒。';
             }
         }
@@ -2246,6 +2432,600 @@
             cocktailObserver.observe(document.getElementById('cocktails'));
         } else {
             startCocktailSection();
+        }
+
+        // ===== 共用小工具 =====
+        // 小型的「載入中」圖示，好幾個區塊都會用到
+        function spinnerHtml(text, extraClass) {
+            return `<div class="d-flex align-items-center gap-2 ${extraClass || 'text-muted'}">
+                        <div class="spinner-border spinner-border-sm text-warning" role="status" aria-hidden="true"></div>
+                        <span>${escapeHtml(text)}</span>
+                    </div>`;
+        }
+
+        var WEEKDAYS = '日一二三四五六';
+
+        // 不管使用者電腦設在哪個時區，營業時間和假日都用台灣時間（Asia/Taipei）判斷
+        // formatToParts()：把日期拆成年、月、日、時、分…一塊一塊，方便取用
+        function taipeiNow() {
+            var parts = {};
+            new Intl.DateTimeFormat('en-CA', {
+                timeZone: 'Asia/Taipei', year: 'numeric', month: '2-digit', day: '2-digit',
+                hour: '2-digit', minute: '2-digit', hour12: false
+            }).formatToParts(new Date()).forEach(function (part) {
+                parts[part.type] = part.value;
+            });
+            return {
+                ymd: parts.year + parts.month + parts.day,   // 例如 "20261218"
+                year: Number(parts.year),
+                month: Number(parts.month),
+                day: Number(parts.day),
+                hour: Number(parts.hour) % 24,               // 有些瀏覽器午夜會給 "24"
+                minute: Number(parts.minute)
+            };
+        }
+
+        // "20261225" → 往後（或往前）幾天的日期，一樣是 "YYYYMMDD"
+        function shiftYmd(ymd, days) {
+            var date = new Date(Date.UTC(+ymd.slice(0, 4), +ymd.slice(4, 6) - 1, +ymd.slice(6, 8) + days));
+            return date.toISOString().slice(0, 10).replace(/-/g, '');
+        }
+
+        // "20261225" → "12/25（五）"
+        function formatYmd(ymd) {
+            var weekday = new Date(Date.UTC(+ymd.slice(0, 4), +ymd.slice(4, 6) - 1, +ymd.slice(6, 8))).getUTCDay();
+            return +ymd.slice(4, 6) + '/' + +ymd.slice(6, 8) + '（' + WEEKDAYS[weekday] + '）';
+        }
+
+        // 捲動到某個區塊附近才執行（和調酒配方一樣的做法）
+        function whenNearViewport(element, callback) {
+            if (!('IntersectionObserver' in window)) {
+                callback();
+                return;
+            }
+            var observer = new IntersectionObserver(function (entries) {
+                if (entries[0].isIntersecting) {
+                    observer.disconnect();
+                    callback();
+                }
+            }, { rootMargin: '300px 0px' });
+            observer.observe(element);
+        }
+
+        // ===== 1. 酒款百科（Wikipedia REST API） =====
+        // /page/summary/條目名稱：回傳條目的摘要、縮圖與網址
+        // Accept-Language: zh-tw：要求把內容轉成台灣正體中文
+        var wikiCache = {};
+        var wikiRequestId = 0;
+        var wikiBody = document.getElementById('wikiBody');
+
+        document.getElementById('wikiOffcanvas').addEventListener('show.bs.offcanvas', function (event) {
+            var link = event.relatedTarget;   // 被點的那張分類圖片上的連結
+            if (link) {
+                loadWiki(link.dataset.wiki, link.dataset.name);
+            }
+        });
+
+        async function loadWiki(title, name) {
+            var requestId = ++wikiRequestId;
+            var pageUrl = 'https://zh.wikipedia.org/zh-tw/' + encodeURIComponent(title);
+            document.getElementById('wikiTitle').innerHTML =
+                `<i class="bi bi-book me-2 text-warning" aria-hidden="true"></i>${escapeHtml(name)}`;
+            wikiBody.innerHTML = spinnerHtml('正在查詢維基百科…', 'text-white-50');
+
+            try {
+                var data = wikiCache[title];
+                if (!data) {
+                    var response = await fetch('https://zh.wikipedia.org/api/rest_v1/page/summary/' + encodeURIComponent(title), {
+                        headers: { 'Accept-Language': 'zh-tw' }
+                    });
+                    if (!response.ok) {
+                        throw new Error('HTTP ' + response.status);
+                    }
+                    data = await response.json();
+                    wikiCache[title] = data;   // 存起來，下次打開同一種酒就不用再查
+                }
+                if (requestId !== wikiRequestId) {
+                    return;
+                }
+                wikiBody.innerHTML = `
+                    ${data.thumbnail ? `<img src="${escapeHtml(data.thumbnail.source)}" alt="${escapeHtml(name)}" class="img-fluid rounded w-100 mb-3 wiki-img">` : ''}
+                    <p class="lh-lg">${escapeHtml(data.extract)}</p>
+                    <a href="${pageUrl}" target="_blank" rel="noopener" class="btn btn-outline-warning btn-sm">
+                        <i class="bi bi-box-arrow-up-right me-1" aria-hidden="true"></i>在維基百科閱讀全文</a>
+                    <p class="small text-white-50 mt-4 mb-0">內容來自中文維基百科，依 CC BY-SA 4.0 授權使用。</p>`;
+            } catch (error) {
+                if (requestId === wikiRequestId) {
+                    wikiBody.innerHTML = `
+                        <p class="text-white-50"><i class="bi bi-wifi-off me-1" aria-hidden="true"></i>暫時連不上維基百科。</p>
+                        <a href="${pageUrl}" target="_blank" rel="noopener" class="btn btn-outline-warning btn-sm">直接開啟維基百科</a>`;
+                }
+            }
+        }
+
+        // ===== 2. 精選酒款：幣別切換（ExchangeRate-API） =====
+        // open.er-api.com/v6/latest/TWD：以新台幣為基準，回傳 1 元台幣可以換多少外幣
+        var exchangeRates = null;   // 第一次切換外幣時才去拿，拿到後存起來
+        var CURRENCY_LABELS = { USD: 'US$', JPY: 'JP¥', EUR: '€' };
+        var rateNote = document.getElementById('rateNote');
+
+        // Intl.NumberFormat：依照幣別自動加上符號與千分位，例如 US$81.00、￥13,077
+        function formatPrice(amount, code) {
+            if (code === 'TWD') {
+                return 'NT$ ' + amount.toLocaleString('zh-TW');
+            }
+            var digits = code === 'JPY' ? 0 : 2;   // 日圓沒有小數
+            return new Intl.NumberFormat('zh-TW', {
+                style: 'currency', currency: code, minimumFractionDigits: digits, maximumFractionDigits: digits
+            }).format(amount);
+        }
+
+        function renderPrices(code, rate) {
+            document.querySelectorAll('#featured .price').forEach(function (el) {
+                el.textContent = formatPrice(Number(el.dataset.twd) * rate, code);
+            });
+        }
+
+        async function setCurrency(code) {
+            if (code === 'TWD') {
+                renderPrices('TWD', 1);
+                rateNote.classList.add('d-none');
+                return;
+            }
+            rateNote.classList.remove('d-none');
+            try {
+                if (!exchangeRates) {
+                    rateNote.innerHTML = spinnerHtml('正在取得最新匯率…');
+                    var response = await fetch('https://open.er-api.com/v6/latest/TWD');
+                    var data = await response.json();
+                    if (data.result !== 'success') {
+                        throw new Error(data['error-type'] || 'rate error');
+                    }
+                    exchangeRates = data;
+                }
+                var rate = exchangeRates.rates[code];
+                var unit = code === 'JPY' ? 100 : 1;   // 日圓用 100 円來比較好讀
+                var updated = new Date(exchangeRates.time_last_update_unix * 1000).toLocaleDateString('zh-TW');
+                renderPrices(code, rate);
+                rateNote.innerHTML = `<i class="bi bi-currency-exchange me-1" aria-hidden="true"></i>參考匯率：${unit} ${CURRENCY_LABELS[code]} ≈ NT$ ${(unit / rate).toFixed(2)}（ExchangeRate-API，${updated} 更新），實際以新台幣結帳。`;
+            } catch (error) {
+                document.getElementById('curTWD').checked = true;
+                renderPrices('TWD', 1);
+                rateNote.innerHTML = '<i class="bi bi-wifi-off me-1" aria-hidden="true"></i>匯率載入失敗，先以新台幣顯示。';
+            }
+        }
+
+        document.querySelectorAll('input[name="currency"]').forEach(function (radio) {
+            radio.addEventListener('change', function () {
+                setCurrency(radio.value);
+            });
+        });
+
+        // ===== 3. Happy Hour 倒數（Open-Meteo 的日落時間） =====
+        // 天氣查詢（loadTonight）成功後會呼叫 setHappyHourSunsets()，把今天和明天的日落時間交給這裡
+        var happyHourEl = document.getElementById('happyHour');
+        var happySunsets = null;
+        var HAPPY_HOUR_MS = 2 * 60 * 60 * 1000;   // Happy Hour 長度：2 小時
+
+        function setHappyHourSunsets(list) {
+            // "2026-12-18T17:07" 是台灣時間，補上 +08:00 才能換算成正確的時間點
+            happySunsets = list ? list.map(function (time) {
+                return { at: new Date(time + ':00+08:00').getTime(), label: time.slice(11, 16) };
+            }) : null;
+            updateHappyHour();
+        }
+
+        // 毫秒 → "01:23:45"
+        function formatCountdown(ms) {
+            var total = Math.max(0, Math.floor(ms / 1000));
+            return [Math.floor(total / 3600), Math.floor(total / 60) % 60, total % 60].map(function (n) {
+                return String(n).padStart(2, '0');
+            }).join(':');
+        }
+
+        function updateHappyHour() {
+            if (!happySunsets) {
+                happyHourEl.innerHTML = '<i class="bi bi-sunset me-1" aria-hidden="true"></i>Happy Hour：每天日落起 2 小時，全品項調酒 9 折';
+                return;
+            }
+            var now = Date.now();
+            var today = happySunsets[0];
+            if (now < today.at) {
+                happyHourEl.innerHTML = `<i class="bi bi-sunset me-1" aria-hidden="true"></i>今天 ${today.label} 日落・距離 Happy Hour（調酒 9 折）還有 <span class="font-monospace">${formatCountdown(today.at - now)}</span>`;
+            } else if (now < today.at + HAPPY_HOUR_MS) {
+                happyHourEl.innerHTML = `<i class="bi bi-stars me-1" aria-hidden="true"></i>Happy Hour 進行中！全品項調酒 9 折，還剩 <span class="font-monospace">${formatCountdown(today.at + HAPPY_HOUR_MS - now)}</span>`;
+            } else {
+                happyHourEl.innerHTML = `<i class="bi bi-moon-stars me-1" aria-hidden="true"></i>今天的 Happy Hour 已結束，明天 ${happySunsets[1].label} 日落見`;
+            }
+        }
+
+        // setInterval：每 1000 毫秒（1 秒）執行一次，讓倒數一直更新
+        setInterval(updateHappyHour, 1000);
+
+        // ===== 4. 國定假日（Taiwan Calendar，放在 jsDelivr 上的 JSON 檔） =====
+        // 每一年一個檔案，每一天一筆：{ date: "20261225", week: "五", isHoliday: true, description: "行憲紀念日" }
+        var CALENDAR_URL = 'https://cdn.jsdelivr.net/gh/ruyut/TaiwanCalendar/data/';
+        var calendarDays = {};   // "20261225" → 那一天的資料
+
+        function isHoliday(ymd) {
+            return Boolean(calendarDays[ymd] && calendarDays[ymd].isHoliday);
+        }
+
+        // 「真正的」假日名稱：有說明、而且不是「補假」
+        function holidayName(ymd) {
+            var day = calendarDays[ymd];
+            return day && day.isHoliday && day.description && day.description !== '補假' ? day.description : '';
+        }
+
+        async function loadCalendar(years) {
+            // 某一年的檔案還沒發布時（404）就跳過那一年，不要讓其他年份也失敗
+            var lists = await Promise.all(years.map(function (year) {
+                return fetch(CALENDAR_URL + year + '.json')
+                    .then(function (response) { return response.ok ? response.json() : []; })
+                    .catch(function () { return []; });
+            }));
+            lists.forEach(function (list) {
+                list.forEach(function (day) {
+                    calendarDays[day.date] = day;
+                });
+            });
+        }
+
+        // 活動日期如果在 3 天以上的連假裡，就加上「○○連假」標籤
+        function markLongWeekends() {
+            document.querySelectorAll('.event-card[data-date]').forEach(function (card) {
+                var ymd = card.dataset.date.replace(/-/g, '');
+                if (!isHoliday(ymd)) {
+                    return;
+                }
+                // 往前、往後一直找，直到遇到不放假的那一天
+                var start = ymd;
+                var end = ymd;
+                while (isHoliday(shiftYmd(start, -1))) start = shiftYmd(start, -1);
+                while (isHoliday(shiftYmd(end, 1))) end = shiftYmd(end, 1);
+
+                var days = 1;
+                var name = '';
+                for (var d = start; d !== end; d = shiftYmd(d, 1)) {
+                    days++;
+                    name = name || holidayName(d);
+                }
+                name = name || holidayName(end);
+                if (days < 3 || !name) {
+                    return;   // 一般週末不算連假
+                }
+
+                var badge = document.createElement('span');
+                badge.className = 'badge bg-danger';
+                badge.innerHTML = `<i class="bi bi-balloon me-1" aria-hidden="true"></i>${escapeHtml(name)}連假（${days} 天）`;
+                // 放在 QR 分享按鈕前面
+                var row = card.querySelector('.event-badges');
+                row.insertBefore(badge, row.querySelector('[data-bs-target="#shareModal"]'));
+            });
+        }
+
+        // 頁尾：下一個國定假日
+        function showNextHoliday() {
+            var today = taipeiNow().ymd;
+            var el = document.getElementById('nextHoliday');
+            if (holidayName(today)) {
+                el.innerHTML = `<i class="bi bi-calendar-heart me-1" aria-hidden="true"></i>今天是${escapeHtml(holidayName(today))}，門市照常營業`;
+                return;
+            }
+            // Object.keys() 拿到所有日期，排序後找第一個「今天之後」的國定假日
+            var next = Object.keys(calendarDays).sort().find(function (ymd) {
+                return ymd > today && holidayName(ymd);
+            });
+            if (next) {
+                el.innerHTML = `<i class="bi bi-calendar-heart me-1" aria-hidden="true"></i>下一個國定假日：${formatYmd(next)}${escapeHtml(holidayName(next))}，門市照常營業`;
+            }
+        }
+
+        // 頁尾：今天營業中嗎？（每分鐘更新一次）
+        function updateStoreToday() {
+            var now = taipeiNow();
+            var minutes = now.hour * 60 + now.minute;
+            var label = '今天 ' + formatYmd(now.ymd);
+            var html;
+            if (minutes < 12 * 60) {
+                html = `<span class="badge bg-secondary me-1">準備中</span>${label}・12:00 開門`;
+            } else if (minutes < 22 * 60) {
+                html = `<span class="badge bg-success me-1">營業中</span>${label}・營業到 22:00`;
+            } else {
+                html = `<span class="badge bg-secondary me-1">已打烊</span>${label}・明天 12:00 見`;
+            }
+            document.getElementById('storeToday').innerHTML = html;
+        }
+
+        updateStoreToday();
+        setInterval(updateStoreToday, 60 * 1000);
+
+        // 需要的年份：今年、明年，再加上活動所在的年份（Set 會自動去掉重複的）
+        var calendarYears = new Set([taipeiNow().year, taipeiNow().year + 1]);
+        document.querySelectorAll('.event-card[data-date]').forEach(function (card) {
+            calendarYears.add(Number(card.dataset.date.slice(0, 4)));
+        });
+        loadCalendar(Array.from(calendarYears)).then(function () {
+            markLongWeekends();
+            showNextHoliday();
+        });
+
+        // ===== 5. 分享活動（QR Server 圖片 API） =====
+        // QR code 不用 fetch：把內容放進網址，直接當成 <img> 的 src，伺服器就會回傳 QR code 圖片
+        var shareBody = document.getElementById('shareBody');
+
+        document.getElementById('shareModal').addEventListener('show.bs.modal', function (event) {
+            var card = event.relatedTarget.closest('.event-card');
+            var url = location.href.split('#')[0] + '#' + card.id;   // 例如 …/index.html#event-1
+            var qrUrl = 'https://api.qrserver.com/v1/create-qr-code/?size=200x200&margin=8&data=' + encodeURIComponent(url);
+            var isLocal = location.protocol === 'file:' || ['localhost', '127.0.0.1'].indexOf(location.hostname) !== -1;
+
+            shareBody.innerHTML = `
+                <p class="fw-bold mb-1">${escapeHtml(card.dataset.title)}</p>
+                <p class="small text-muted mb-3">${formatYmd(card.dataset.date.replace(/-/g, ''))}</p>
+                <img src="${qrUrl}" alt="這場活動網址的 QR code" width="200" height="200" class="img-fluid rounded mb-3">
+                <div class="input-group input-group-sm mb-2">
+                    <input type="text" class="form-control" value="${escapeHtml(url)}" readonly aria-label="活動連結" id="shareUrl">
+                    <button class="btn btn-dark" type="button" id="shareCopy"><i class="bi bi-copy me-1" aria-hidden="true"></i>複製</button>
+                </div>
+                ${navigator.share ? `<button class="btn btn-warning btn-sm w-100" type="button" id="shareNative">
+                    <i class="bi bi-share me-1" aria-hidden="true"></i>用其他 App 分享</button>` : ''}
+                ${isLocal ? `<p class="small text-muted text-start mt-3 mb-0"><i class="bi bi-info-circle me-1" aria-hidden="true"></i>
+                    現在是在本機預覽，手機掃描後打不開這個網址；網站放上網路後就能正常使用。</p>` : ''}`;
+
+            // Clipboard API：把文字放進剪貼簿
+            document.getElementById('shareCopy').addEventListener('click', function () {
+                var btn = this;
+                navigator.clipboard.writeText(url).then(function () {
+                    btn.innerHTML = '<i class="bi bi-clipboard-check me-1" aria-hidden="true"></i>已複製';
+                    setTimeout(function () {
+                        btn.innerHTML = '<i class="bi bi-copy me-1" aria-hidden="true"></i>複製';
+                    }, 2000);
+                }).catch(function () {
+                    document.getElementById('shareUrl').select();   // 不允許時，選取文字讓使用者自己複製
+                });
+            });
+
+            // Web Share API：手機上會跳出 LINE、Messenger 等 App 讓使用者選
+            var nativeBtn = document.getElementById('shareNative');
+            if (nativeBtn) {
+                nativeBtn.addEventListener('click', function () {
+                    navigator.share({ title: card.dataset.title, text: '一起來參加橡木桶洋酒館的品飲活動！', url: url })
+                        .catch(function () { /* 使用者取消分享，不用處理 */ });
+                });
+            }
+        });
+
+        // ===== 6. 店內音樂（iTunes Search API） =====
+        // attribute=artistTerm：只用「演出者名稱」搜尋，結果比較準
+        // 每首歌都有 previewUrl（30 秒試聽）和 artworkUrl100（100×100 封面）
+        var musicAudio = document.getElementById('musicAudio');
+        var musicList = document.getElementById('musicList');
+        var musicStatus = document.getElementById('musicStatus');
+        var musicToggle = document.getElementById('musicToggle');
+        var musicProgress = document.getElementById('musicProgress');
+        var musicTracks = [];
+        var currentTrack = -1;   // 目前清單裡正在播放第幾首（-1 表示不在這份清單裡）
+        var musicRequestId = 0;
+
+        async function loadMusic(artist) {
+            var requestId = ++musicRequestId;
+            musicList.innerHTML = '';
+            currentTrack = -1;
+            musicStatus.innerHTML = spinnerHtml('正在挑選曲目…', 'text-white-50 py-3');
+
+            try {
+                var response = await fetch('https://itunes.apple.com/search?term=' + encodeURIComponent(artist)
+                    + '&media=music&entity=song&attribute=artistTerm&limit=25&country=TW');
+                var data = await response.json();
+                if (requestId !== musicRequestId) {
+                    return;
+                }
+                // 篩選：要有試聽、不要限制級歌詞、同一首歌只留一個版本（去掉括號裡的版本說明再比較）
+                var seen = {};
+                musicTracks = data.results.filter(function (track) {
+                    var key = track.trackName.replace(/\s*[(\[].*$/, '').toLowerCase();
+                    if (!track.previewUrl || track.trackExplicitness === 'explicit' || seen[key]) {
+                        return false;
+                    }
+                    seen[key] = true;
+                    return true;
+                }).slice(0, 8);
+
+                if (musicTracks.length === 0) {
+                    musicStatus.innerHTML = '<p class="text-white-50">這個風格暫時沒有可以試聽的曲目。</p>';
+                    return;
+                }
+                musicStatus.innerHTML = '';
+                musicList.innerHTML = musicTracks.map(function (track, index) {
+                    return `
+                        <div class="col">
+                            <button type="button" class="track w-100 d-flex align-items-center gap-3 p-2 rounded text-start" data-index="${index}">
+                                <img src="${escapeHtml(track.artworkUrl100)}" alt="" width="48" height="48" class="rounded flex-shrink-0" loading="lazy">
+                                <span class="flex-grow-1 text-truncate">
+                                    <span class="d-block fw-bold text-truncate">${escapeHtml(track.trackName)}</span>
+                                    <small class="d-block text-white-50 text-truncate">${escapeHtml(track.artistName)}</small>
+                                </span>
+                                <i class="bi bi-play-circle fs-4 text-warning flex-shrink-0" aria-hidden="true"></i>
+                            </button>
+                        </div>`;
+                }).join('');
+            } catch (error) {
+                if (requestId === musicRequestId) {
+                    musicStatus.innerHTML = `<p class="text-white-50"><i class="bi bi-wifi-off me-1" aria-hidden="true"></i>連不上音樂資料庫。
+                        <button type="button" class="btn btn-outline-light btn-sm ms-2" data-music-retry>再試一次</button></p>`;
+                }
+            }
+        }
+
+        function playTrack(index) {
+            var track = musicTracks[index];
+            currentTrack = index;
+            musicAudio.src = track.previewUrl;
+            musicAudio.play().catch(function () { });
+            document.getElementById('nowTitle').textContent = track.trackName;
+            document.getElementById('nowArtist').textContent = track.artistName;
+            var artwork = document.getElementById('nowArtwork');
+            artwork.src = track.artworkUrl100.replace('100x100', '200x200');   // 換大一點的封面
+            artwork.classList.remove('d-none');
+            musicToggle.disabled = false;
+        }
+
+        // 依照播放狀態更新：播放鍵圖示、正在播放的曲目外框
+        function updateMusicUi() {
+            var playing = !musicAudio.paused;
+            musicToggle.innerHTML = `<i class="bi bi-${playing ? 'pause' : 'play'}-fill" aria-hidden="true"></i>`;
+            musicToggle.setAttribute('aria-label', playing ? '暫停' : '播放');
+            musicList.querySelectorAll('.track').forEach(function (btn) {
+                var isCurrent = Number(btn.dataset.index) === currentTrack;
+                btn.classList.toggle('active', isCurrent);
+                btn.querySelector('.bi').className = 'bi bi-' + (isCurrent && playing ? 'pause' : 'play') + '-circle fs-4 text-warning flex-shrink-0';
+            });
+        }
+
+        // 點曲目：點正在播的那首就暫停 / 繼續，點別首就換歌（事件委派，曲目是後來才產生的）
+        musicList.addEventListener('click', function (event) {
+            var btn = event.target.closest('.track');
+            if (!btn) {
+                return;
+            }
+            var index = Number(btn.dataset.index);
+            if (index === currentTrack) {
+                musicAudio.paused ? musicAudio.play() : musicAudio.pause();
+            } else {
+                playTrack(index);
+            }
+        });
+
+        musicToggle.addEventListener('click', function () {
+            musicAudio.paused ? musicAudio.play() : musicAudio.pause();
+        });
+
+        musicStatus.addEventListener('click', function (event) {
+            if (event.target.closest('[data-music-retry]')) {
+                loadMusic(document.querySelector('input[name="musicGenre"]:checked').value);
+            }
+        });
+
+        // <audio> 的事件：play、pause 更新按鈕；timeupdate 更新進度條；ended 自動播下一首
+        musicAudio.addEventListener('play', updateMusicUi);
+        musicAudio.addEventListener('pause', updateMusicUi);
+        musicAudio.addEventListener('timeupdate', function () {
+            var percent = musicAudio.duration ? musicAudio.currentTime / musicAudio.duration * 100 : 0;
+            musicProgress.style.width = percent + '%';
+            musicProgress.setAttribute('aria-valuenow', Math.round(percent));
+        });
+        musicAudio.addEventListener('ended', function () {
+            if (currentTrack !== -1 && currentTrack < musicTracks.length - 1) {
+                playTrack(currentTrack + 1);
+            } else {
+                updateMusicUi();
+            }
+        });
+
+        document.querySelectorAll('input[name="musicGenre"]').forEach(function (radio) {
+            radio.addEventListener('change', function () {
+                loadMusic(radio.value);   // 換風格時，正在播的歌會繼續播完
+            });
+        });
+
+        whenNearViewport(document.getElementById('music'), function () {
+            loadMusic(document.querySelector('input[name="musicGenre"]:checked').value);
+        });
+
+        // ===== 7. 找離我最近的門市（Geolocation + OSRM） =====
+        // Geolocation：瀏覽器內建，會先詢問使用者是否允許；只能在 https 或本機（localhost）使用
+        // OSRM table：一次算出「我的位置」到每間門市的開車距離（公尺）與時間（秒）
+        var nearestBtn = document.getElementById('nearestBtn');
+        var nearestStatus = document.getElementById('nearestStatus');
+
+        // 兩個經緯度之間的直線距離（公里），公式叫做 Haversine
+        function distanceKm(lat1, lng1, lat2, lng2) {
+            var toRad = Math.PI / 180;
+            var a = Math.pow(Math.sin((lat2 - lat1) * toRad / 2), 2)
+                + Math.cos(lat1 * toRad) * Math.cos(lat2 * toRad) * Math.pow(Math.sin((lng2 - lng1) * toRad / 2), 2);
+            return 6371 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+        }
+
+        function formatKm(km) {
+            return (km < 10 ? km.toFixed(1) : Math.round(km)) + ' 公里';
+        }
+
+        function formatMinutes(minutes) {
+            return minutes < 60 ? minutes + ' 分鐘' : Math.floor(minutes / 60) + ' 小時 ' + (minutes % 60) + ' 分';
+        }
+
+        nearestBtn.addEventListener('click', function () {
+            if (!('geolocation' in navigator)) {
+                nearestStatus.textContent = '你的瀏覽器不支援定位功能。';
+                return;
+            }
+            nearestBtn.disabled = true;
+            nearestStatus.innerHTML = spinnerHtml('正在取得你的位置…（瀏覽器會先詢問是否允許）', 'text-white-50');
+            navigator.geolocation.getCurrentPosition(showNearestStore, showLocationError, {
+                timeout: 10000,          // 最多等 10 秒
+                maximumAge: 5 * 60000    // 5 分鐘內取得過的位置可以直接用
+            });
+        });
+
+        async function showNearestStore(position) {
+            var lat = position.coords.latitude;
+            var lng = position.coords.longitude;
+            var keys = Object.keys(STORES);   // STORES 是「今晚適合喝什麼」定義的三間門市座標
+
+            // 先算直線距離；路線服務連不上時就用這個
+            var results = keys.map(function (key) {
+                return { key: key, km: distanceKm(lat, lng, STORES[key].lat, STORES[key].lng), minutes: null };
+            });
+
+            nearestStatus.innerHTML = spinnerHtml('正在計算開車路線…', 'text-white-50');
+            try {
+                // OSRM 的座標順序是「經度,緯度」，第 0 個是我的位置，後面是三間門市
+                var coords = [lng + ',' + lat].concat(keys.map(function (key) {
+                    return STORES[key].lng + ',' + STORES[key].lat;
+                })).join(';');
+                var response = await fetch('https://router.project-osrm.org/table/v1/driving/' + coords
+                    + '?sources=0&annotations=duration,distance');
+                var data = await response.json();
+                if (data.code !== 'Ok') {
+                    throw new Error(data.code);
+                }
+                results.forEach(function (item, i) {
+                    var meters = data.distances[0][i + 1];
+                    if (meters !== null) {
+                        item.km = meters / 1000;
+                        item.minutes = Math.round(data.durations[0][i + 1] / 60);
+                    }
+                });
+            } catch (error) {
+                // 算不出路線（例如在海外）就維持直線距離
+            }
+
+            // 由近到遠排序，第一個就是最近的門市
+            results.sort(function (a, b) { return a.km - b.km; });
+            results.forEach(function (item) {
+                var badge = document.querySelector(`[data-distance="${item.key}"]`);
+                badge.textContent = formatKm(item.km) + (item.minutes !== null ? '・' + formatMinutes(item.minutes) : '');
+                badge.classList.remove('d-none');
+            });
+
+            var nearest = results[0];
+            // 用 JavaScript 切換頁籤，等於幫使用者點了那一間門市
+            bootstrap.Tab.getOrCreateInstance(document.getElementById('tab-' + nearest.key)).show();
+            nearestStatus.innerHTML = `<i class="bi bi-geo-alt-fill text-warning me-1" aria-hidden="true"></i>離你最近的是 <strong class="text-white">${escapeHtml(STORES[nearest.key].name)}</strong>，`
+                + (nearest.minutes !== null ? `開車約 ${formatMinutes(nearest.minutes)}（${formatKm(nearest.km)}）。` : `直線距離約 ${formatKm(nearest.km)}。`)
+                + '<br><span class="text-white-50">你的位置只用來計算距離（會傳給 OSRM 路線服務），不會被儲存。</span>';
+            nearestBtn.disabled = false;
+        }
+
+        function showLocationError(error) {
+            var messages = {
+                1: '你沒有允許使用位置，可以點網址列左邊的圖示重新允許。',   // PERMISSION_DENIED
+                2: '目前無法取得位置，請確認裝置的定位功能有打開。',         // POSITION_UNAVAILABLE
+                3: '定位逾時，請再試一次。'                                   // TIMEOUT
+            };
+            nearestStatus.innerHTML = `<i class="bi bi-exclamation-circle me-1" aria-hidden="true"></i>${messages[error.code] || '定位失敗，請再試一次。'}`;
+            nearestBtn.disabled = false;
         }
 
         // ===== 年齡確認視窗 =====
