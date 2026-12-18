@@ -32,12 +32,12 @@
 | 主視覺 | Carousel 滿版輪播（淡入淡出、指示點、左右按鈕、文字垂直置中）、Ukiyo.js 捲動視差、文字依序浮入（CSS 動畫）、Ken Burns 緩慢放大 |
 | 酒款分類 | 滿版網格（`g-0`、`row-cols-*`）、Ratio 固定比例、`stretched-link`、滑鼠移入放大效果；點圖片打開 Offcanvas 側邊面板，顯示維基百科的酒款介紹 |
 | 本月精選酒款 | `container-fluid` 滿版、Card 商品卡、Badge 標籤、`position-absolute` 疊放、`<del>` 特價、`d-grid` 滿寬按鈕、產地國旗（flagcdn 圖片）、`btn-check` 切換幣別（ExchangeRate-API 即時匯率、`Intl.NumberFormat` 格式化） |
-| 調酒配方 | 串接 TheCocktailDB API：`fetch` + `async/await` 取得資料、樣板字串產生 Card、`stretched-link` 整張卡片可點、共用一個 Modal（`show.bs.modal` + `relatedTarget` 填入內容）、Nav pills 切換中英文做法、Spinner 載入中、Alert 找不到與連線失敗、`IntersectionObserver` 捲動到附近才載入 |
-| 今晚適合喝什麼 | 串接 Open-Meteo 天氣 API：`btn-check` 單選按鈕切換門市、查今晚 21:00 的氣溫與降雨機率，依體感溫度推薦 3 杯調酒；用同一次查詢的日落時間做 Happy Hour 倒數（`setInterval` 每秒更新） |
+| 調酒配方 | 串接 TheCocktailDB API：`fetch` + `async/await` 取得資料、樣板字串產生 Card、`stretched-link` 整張卡片可點、共用一個 Modal（`show.bs.modal` + `relatedTarget` 填入內容）、Nav pills 切換中英文做法、Web Speech API 朗讀做法、TheMealDB 依基酒推薦 3 道下酒菜、Spinner 載入中、Alert 找不到與連線失敗、`IntersectionObserver` 捲動到附近才載入 |
+| 今晚適合喝什麼 | 串接 Open-Meteo 天氣 API：`btn-check` 單選按鈕切換門市、查今晚 21:00 的氣溫與降雨機率，依體感溫度推薦 3 杯調酒；用同一次查詢的日落時間做 Happy Hour 倒數（`setInterval` 每秒更新），Notification API 在 Happy Hour 開始時跳出通知 |
 | 品酒知識 | 滿版左圖右文（`row g-0`、`col-lg-5` / `col-lg-7`）、Border 框線、Accordion 手風琴（`accordion-flush` + 自訂深色樣式）、左圖用 Ukiyo.js 做視差 |
-| 品飲活動 | 卡片內再分欄（日期＋內容）、`list-inline`、Progress 名額、`mt-auto` 推到底部、`disabled` 按鈕、Alert 報名須知；依台灣國定假日資料自動加上「連假」標籤；分享 Modal 顯示 QR code、Clipboard API 複製連結、Web Share API 分享 |
+| 品飲活動 | 卡片內再分欄（日期＋內容）、`list-inline`、Progress 名額、`mt-auto` 推到底部、`disabled` 按鈕、Alert 報名須知；依台灣國定假日資料自動加上「連假」標籤；分享 Modal 顯示 QR code、Clipboard API 複製連結、Web Share API 分享；「立即報名」打開報名表單 Modal：Bootstrap 表單驗證（`novalidate` + `was-validated`、`invalid-feedback`、`pattern`）、送出時按鈕顯示 Spinner、用 JSONPlaceholder 模擬送出、成功後顯示 Toast |
 | 店內音樂 | 串接 iTunes Search API：`btn-check` 選風格、產生曲目清單、單一 `<audio>` 播放 30 秒試聽、Progress 播放進度、播完自動下一首 |
-| 頁尾 | `<footer>` 滿版、飲酒警語橫幅、多欄網格（`col-md-*` / `col-lg-*`）、`list-unstyled`、`link-light`、Input group 電子報、門市據點 List group 頁籤切換 Google 地圖（iframe）、`flex-column flex-md-row` 底部列；依台灣時間顯示今日營業狀態與下一個國定假日；Geolocation 定位 + OSRM 路線距離找最近門市，並用 `bootstrap.Tab` 自動切到那間門市 |
+| 頁尾 | `<footer>` 滿版、飲酒警語橫幅、多欄網格（`col-md-*` / `col-lg-*`）、`list-unstyled`、`link-light`、Input group 電子報（`has-validation` 驗證後送出、Toast 通知）、門市據點 List group 頁籤切換 Google 地圖（iframe）、`flex-column flex-md-row` 底部列；依台灣時間顯示今日營業狀態與下一個國定假日；Geolocation 定位 + OSRM 路線距離找最近門市，並用 `bootstrap.Tab` 自動切到那間門市；也可以輸入地址（Nominatim 轉成經緯度）；Leaflet 互動地圖同時標出三間門市；Overpass API 列出各門市附近的捷運站或公車站 |
 | 年齡確認視窗 | Modal（`data-bs-backdrop="static"`、`data-bs-keyboard="false"`）、每次載入都用 JavaScript 自動打開、背景模糊 |
 | 切換主題 | `dropdown-menu-end` 靠右選單；自訂主題在 `<html>` 加 `data-skin` 屬性，Bootswatch 主題換掉 `<link id="themeStylesheet">` 的 `href`；`localStorage` 記住選擇 |
 | 自訂主題 | `themes/custom-themes.css`：復古酒標、香檳黑金、霓虹酒吧三套。用 CSS 變數覆寫 Bootstrap 的 `--bs-*` 變數，再補上寫死的顏色、字型與各自的特色效果 |
@@ -59,6 +59,12 @@
 | [QR Server](https://goqr.me/api/) | 活動分享的 QR code | 直接當成 `<img>` 圖片網址（需要連網） |
 | [iTunes Search API](https://performance-partners.apple.com/search-api) | 店內音樂的曲目、封面與 30 秒試聽 | 不需金鑰，前端直接 `fetch`（需要連網） |
 | [OSRM](https://project-osrm.org/) | 找最近門市時計算開車距離與時間 | 公開示範伺服器，只適合少量使用；連不上時改用直線距離（需要連網） |
+| [TheMealDB](https://www.themealdb.com/) | 調酒視窗的下酒菜推薦（菜名、照片、做法影片） | 免費測試金鑰 `1`，前端直接 `fetch`（需要連網） |
+| [JSONPlaceholder](https://jsonplaceholder.typicode.com/) | 報名表與電子報的「假後端」，送出後回傳假的編號 | 不需金鑰，`POST` 不會真的儲存（需要連網） |
+| [Leaflet](https://leafletjs.com/) 1.9.4 + [OpenStreetMap](https://www.openstreetmap.org/) 圖磚 | 全部門市互動地圖 | jsDelivr CDN 載入 Leaflet，地圖圖磚來自 OpenStreetMap（需要連網） |
+| [Nominatim](https://nominatim.org/) | 把輸入的地址轉成經緯度 | OpenStreetMap 的公用服務，每秒最多 1 次（需要連網） |
+| [Overpass API](https://wiki.openstreetmap.org/wiki/Overpass_API) | 查詢門市附近的捷運站、公車站 | 公用伺服器，同時問兩台、誰先回應用誰（需要連網） |
+| 瀏覽器內建 API | Web Speech（朗讀做法）、Notification（Happy Hour 通知）、Geolocation、Clipboard、Web Share | 不需連網，但通知與定位要使用者同意 |
 | [Ukiyo.js](https://github.com/yitengjun/ukiyo-js) 4.1.2 | 輪播圖與品酒知識左圖的捲動視差 | jsDelivr CDN（需要連網） |
 
 ## 注意事項
@@ -73,6 +79,10 @@
 - 酒款分類的介紹來自中文維基百科，依 CC BY-SA 4.0 授權，面板中附有原文連結。
 - 外幣價格只是參考，匯率每天更新一次；Happy Hour 9 折是虛構的活動。
 - 營業狀態、國定假日都以台灣時間（`Asia/Taipei`）判斷，不受電腦時區影響。
+- 報名表和電子報是練習用的：資料會送到 JSONPlaceholder 測試伺服器，它只回傳假的編號，不會儲存也不會寄信。不要填真實的個人資料。
+- Happy Hour 通知只在網頁開著的時候有效；瀏覽器封鎖通知時，要從網址列左邊的圖示重新允許。
+- 朗讀做法使用作業系統的語音，Windows 內建台灣中文語音；沒有中文語音的裝置會改用其他聲音或唸不出來。
+- Overpass 和 Nominatim 都是免費公用伺服器，有時候比較慢或暫時連不上，頁面會顯示「再試一次」。
 - 動畫與視差都會在系統開啟「減少動態效果」（`prefers-reduced-motion`）時自動關閉。
 
 - 本機使用的是 **Bootstrap 5.1.1**。查官方文件時請切換到 5.1 版本，5.2 之後才有的 class（例如 `text-bg-*`、`text-body-secondary`）在這裡不會有效果。

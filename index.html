@@ -45,6 +45,8 @@
     <!-- Bootstrap Icons 圖示字型（從 CDN 載入，需要連上網路）
          用法：<i class="bi bi-圖示名稱"></i>，圖示名稱可到 https://icons.getbootstrap.com/ 搜尋 -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.2/font/bootstrap-icons.min.css">
+    <!-- Leaflet：開源的互動地圖套件（門市總覽地圖用） -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
 
     <!-- 自訂樣式：Bootstrap 5.1 沒有「固定高度 + 圖片裁切」的工具類別，所以自己補 -->
     <style>
@@ -250,6 +252,33 @@
         }
 
         .track img {
+            object-fit: cover;
+        }
+
+        /* ----- Toast：要蓋在 Modal（z-index 1055）上面，報名成功的通知才看得到 ----- */
+        .toast-container {
+            z-index: 1090;
+        }
+
+        /* ----- 門市互動地圖（Leaflet）的標記：用 Bootstrap Icons 當圖示 ----- */
+        .store-pin {
+            color: rgb(var(--bs-warning-rgb));
+            font-size: 2.25rem;
+            line-height: 1;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, .5);
+        }
+
+        /* 「你的位置」：藍色圓點 */
+        .me-pin {
+            background-color: #0d6efd;
+            border: 3px solid #fff;
+            border-radius: 50%;
+            box-shadow: 0 0 0 4px rgba(13, 110, 253, .3);
+        }
+
+        /* ----- 調酒視窗：下酒菜推薦 ----- */
+        .pairing-card img {
+            aspect-ratio: 1 / 1;
             object-fit: cover;
         }
 
@@ -993,8 +1022,11 @@
                     </div>
                 </div>
                 <!-- Happy Hour 倒數：用同一次天氣查詢拿到的日落時間計算（每秒更新） -->
-                <div class="card-footer bg-warning text-dark border-0 py-2 px-4 small fw-bold" id="happyHour">
-                    <i class="bi bi-sunset me-1" aria-hidden="true"></i>Happy Hour：每天日落起 2 小時，全品項調酒 9 折
+                <div class="card-footer bg-warning text-dark border-0 py-2 px-4 small fw-bold d-flex flex-wrap align-items-center justify-content-between gap-2">
+                    <span id="happyHour"><i class="bi bi-sunset me-1" aria-hidden="true"></i>Happy Hour：每天日落起 2 小時，全品項調酒 9 折</span>
+                    <!-- Notification API：Happy Hour 開始時跳出系統通知（要先經過使用者同意） -->
+                    <button type="button" class="btn btn-dark btn-sm d-none" id="happyNotify">
+                        <i class="bi bi-bell me-1" aria-hidden="true"></i>開始時提醒我</button>
                 </div>
             </div>
 
@@ -1235,7 +1267,7 @@
                                                     aria-valuenow="18" aria-valuemin="0" aria-valuemax="24"></div>
                                             </div>
                                         </div>
-                                        <button type="button" class="btn btn-dark btn-sm text-nowrap"><i class="bi bi-pencil-square me-1" aria-hidden="true"></i>立即報名</button>
+                                        <button type="button" class="btn btn-dark btn-sm text-nowrap" data-bs-toggle="modal" data-bs-target="#signupModal"><i class="bi bi-pencil-square me-1" aria-hidden="true"></i>立即報名</button>
                                     </div>
                                 </div>
                             </div>
@@ -1278,7 +1310,7 @@
                                                     aria-valuenow="22" aria-valuemin="0" aria-valuemax="24"></div>
                                             </div>
                                         </div>
-                                        <button type="button" class="btn btn-dark btn-sm text-nowrap"><i class="bi bi-pencil-square me-1" aria-hidden="true"></i>立即報名</button>
+                                        <button type="button" class="btn btn-dark btn-sm text-nowrap" data-bs-toggle="modal" data-bs-target="#signupModal"><i class="bi bi-pencil-square me-1" aria-hidden="true"></i>立即報名</button>
                                     </div>
                                 </div>
                             </div>
@@ -1319,7 +1351,7 @@
                                                     aria-valuenow="9" aria-valuemin="0" aria-valuemax="16"></div>
                                             </div>
                                         </div>
-                                        <button type="button" class="btn btn-dark btn-sm text-nowrap"><i class="bi bi-pencil-square me-1" aria-hidden="true"></i>立即報名</button>
+                                        <button type="button" class="btn btn-dark btn-sm text-nowrap" data-bs-toggle="modal" data-bs-target="#signupModal"><i class="bi bi-pencil-square me-1" aria-hidden="true"></i>立即報名</button>
                                     </div>
                                 </div>
                             </div>
@@ -1404,7 +1436,7 @@
                                                     aria-valuenow="4" aria-valuemin="0" aria-valuemax="20"></div>
                                             </div>
                                         </div>
-                                        <button type="button" class="btn btn-dark btn-sm text-nowrap"><i class="bi bi-pencil-square me-1" aria-hidden="true"></i>立即報名</button>
+                                        <button type="button" class="btn btn-dark btn-sm text-nowrap" data-bs-toggle="modal" data-bs-target="#signupModal"><i class="bi bi-pencil-square me-1" aria-hidden="true"></i>立即報名</button>
                                     </div>
                                 </div>
                             </div>
@@ -1445,7 +1477,7 @@
                                                     aria-valuenow="5" aria-valuemin="0" aria-valuemax="8"></div>
                                             </div>
                                         </div>
-                                        <button type="button" class="btn btn-dark btn-sm text-nowrap"><i class="bi bi-pencil-square me-1" aria-hidden="true"></i>立即報名</button>
+                                        <button type="button" class="btn btn-dark btn-sm text-nowrap" data-bs-toggle="modal" data-bs-target="#signupModal"><i class="bi bi-pencil-square me-1" aria-hidden="true"></i>立即報名</button>
                                     </div>
                                 </div>
                             </div>
@@ -1577,15 +1609,19 @@
                 <div class="col-md-12 col-lg-4">
                     <h3 class="h6 text-white mb-3"><i class="bi bi-envelope me-1" aria-hidden="true"></i>訂閱電子報</h3>
                     <p class="small mb-2">每月收到新品上架、品飲活動與會員優惠。</p>
-                    <form>
-                        <!-- Input group：輸入框和按鈕黏在一起 -->
-                        <div class="input-group mb-2">
-                            <input type="email" class="form-control" placeholder="輸入你的 Email" aria-label="Email">
-                            <button class="btn btn-warning" type="button"><i class="bi bi-send me-1" aria-hidden="true"></i>訂閱</button>
+                    <!-- novalidate：關掉瀏覽器內建的錯誤泡泡，改用 Bootstrap 的驗證樣式（JavaScript 加上 was-validated） -->
+                    <form id="newsletterForm" novalidate>
+                        <!-- Input group：輸入框和按鈕黏在一起
+                             has-validation：讓錯誤訊息放在 input-group 裡面時，圓角仍然正確 -->
+                        <div class="input-group has-validation mb-2">
+                            <input type="email" class="form-control" placeholder="輸入你的 Email" aria-label="Email" id="newsletterEmail" required>
+                            <button class="btn btn-warning" type="submit"><i class="bi bi-send me-1" aria-hidden="true"></i>訂閱</button>
+                            <div class="invalid-feedback">請輸入正確的 Email，例如 name@example.com</div>
                         </div>
                         <div class="form-check small">
-                            <input class="form-check-input" type="checkbox" id="footerAge">
+                            <input class="form-check-input" type="checkbox" id="footerAge" required>
                             <label class="form-check-label" for="footerAge">我已年滿 18 歲</label>
+                            <div class="invalid-feedback">訂閱前請先確認已年滿 18 歲</div>
                         </div>
                     </form>
                 </div>
@@ -1606,6 +1642,16 @@
 
                     <!-- 左：門市清單（頁籤按鈕） -->
                     <div class="col-lg-4">
+                        <!-- 不想開定位的話，也可以輸入地址（用 Nominatim 把地址換成經緯度） -->
+                        <form class="mb-3" id="addressForm" novalidate>
+                            <label for="addressInput" class="form-label small mb-1">或輸入地址、地標找最近門市</label>
+                            <div class="input-group input-group-sm has-validation">
+                                <span class="input-group-text"><i class="bi bi-signpost-2" aria-hidden="true"></i></span>
+                                <input type="text" class="form-control" id="addressInput" placeholder="例如：台中火車站" required>
+                                <button class="btn btn-outline-warning" type="submit" id="addressBtn">查詢</button>
+                                <div class="invalid-feedback">請輸入地址或地標名稱</div>
+                            </div>
+                        </form>
                         <div class="list-group store-list" id="storeTabs" role="tablist">
                             <button type="button" class="list-group-item list-group-item-action active" id="tab-taipei"
                                 data-bs-toggle="list" data-bs-target="#map-taipei" role="tab"
@@ -1625,6 +1671,13 @@
                                 <strong class="d-flex justify-content-between align-items-center gap-2 mb-1">高雄駁二門市<span class="badge rounded-pill bg-warning text-dark fw-normal d-none" data-distance="kaohsiung"></span></strong>
                                 <small><i class="bi bi-geo-alt me-1" aria-hidden="true"></i>高雄市鹽埕區酒桶路 8 號<br><i class="bi bi-telephone me-1" aria-hidden="true"></i>(07) 1234-5678</small>
                             </button>
+                            <!-- 第 4 個頁籤：三間門市放在同一張互動地圖（Leaflet + OpenStreetMap） -->
+                            <button type="button" class="list-group-item list-group-item-action" id="tab-all"
+                                data-bs-toggle="list" data-bs-target="#map-all" role="tab"
+                                aria-controls="map-all" aria-selected="false">
+                                <strong class="d-block"><i class="bi bi-map me-1" aria-hidden="true"></i>全部門市（互動地圖）</strong>
+                                <small>可以拖曳、縮放，點標記看門市資訊</small>
+                            </button>
                         </div>
                         <p class="small mt-3 mb-0" id="nearestStatus" aria-live="polite"></p>
                         <p class="small mt-3 mb-0">＊ 門市為練習用的虛構店家，地圖標示的是所在商圈的大概位置。</p>
@@ -1642,6 +1695,8 @@
                                 </div>
                                 <a href="https://www.google.com/maps/search/?api=1&query=25.0340,121.5645" target="_blank"
                                     rel="noopener" class="btn btn-outline-light btn-sm mt-2">在 Google 地圖開啟<i class="bi bi-box-arrow-up-right ms-1" aria-hidden="true"></i></a>
+                                <!-- 附近的捷運站（Overpass API 查 OpenStreetMap 資料，由 JavaScript 填入） -->
+                                <p class="small mt-3 mb-0" data-transit="taipei"></p>
                             </div>
                             <div class="tab-pane fade" id="map-taichung" role="tabpanel" aria-labelledby="tab-taichung">
                                 <div class="store-map rounded overflow-hidden">
@@ -1651,6 +1706,8 @@
                                 </div>
                                 <a href="https://www.google.com/maps/search/?api=1&query=24.1510,120.6634" target="_blank"
                                     rel="noopener" class="btn btn-outline-light btn-sm mt-2">在 Google 地圖開啟<i class="bi bi-box-arrow-up-right ms-1" aria-hidden="true"></i></a>
+                                <!-- 附近的捷運站（Overpass API 查 OpenStreetMap 資料，由 JavaScript 填入） -->
+                                <p class="small mt-3 mb-0" data-transit="taichung"></p>
                             </div>
                             <div class="tab-pane fade" id="map-kaohsiung" role="tabpanel" aria-labelledby="tab-kaohsiung">
                                 <div class="store-map rounded overflow-hidden">
@@ -1660,6 +1717,13 @@
                                 </div>
                                 <a href="https://www.google.com/maps/search/?api=1&query=22.6200,120.2817" target="_blank"
                                     rel="noopener" class="btn btn-outline-light btn-sm mt-2">在 Google 地圖開啟<i class="bi bi-box-arrow-up-right ms-1" aria-hidden="true"></i></a>
+                                <!-- 附近的捷運站（Overpass API 查 OpenStreetMap 資料，由 JavaScript 填入） -->
+                                <p class="small mt-3 mb-0" data-transit="kaohsiung"></p>
+                            </div>
+                            <div class="tab-pane fade" id="map-all" role="tabpanel" aria-labelledby="tab-all">
+                                <!-- Leaflet 會把地圖畫進這個 div（第一次切到這個頁籤才建立） -->
+                                <div class="store-map rounded overflow-hidden" id="storesMap"></div>
+                                <p class="small mt-2 mb-0">地圖資料 © OpenStreetMap 貢獻者・用滑鼠滾輪縮放前請先點一下地圖</p>
                             </div>
                         </div>
                     </div>
@@ -1722,6 +1786,81 @@
         </div>
     </div>
 
+    <!-- ========== 活動報名（Modal + 表單驗證 + JSONPlaceholder） ==========
+         按「立即報名」打開；show.bs.modal 時用 relatedTarget 找到是哪一場活動 -->
+    <div class="modal fade" id="signupModal" tabindex="-1" aria-labelledby="signupTitle" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <div>
+                        <h2 class="modal-title h5 fw-bold" id="signupTitle"><i class="bi bi-pencil-square me-1" aria-hidden="true"></i>活動報名</h2>
+                        <small class="text-muted" id="signupEvent"></small>
+                    </div>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="關閉"></button>
+                </div>
+                <div class="modal-body">
+                    <!-- 每個欄位：label + 輸入框 + invalid-feedback（驗證失敗時才會顯示） -->
+                    <form id="signupForm" novalidate>
+                        <div class="row g-3">
+                            <div class="col-sm-6">
+                                <label for="signupName" class="form-label">姓名</label>
+                                <input type="text" class="form-control" id="signupName" required minlength="2" autocomplete="name">
+                                <div class="invalid-feedback">請輸入至少 2 個字的姓名</div>
+                            </div>
+                            <div class="col-sm-6">
+                                <label for="signupPhone" class="form-label">手機</label>
+                                <!-- pattern：用正規表示式檢查格式，09 開頭再 8 個數字 -->
+                                <input type="tel" class="form-control" id="signupPhone" required pattern="09\d{8}"
+                                    placeholder="0912345678" autocomplete="tel">
+                                <div class="invalid-feedback">請輸入 09 開頭的 10 碼手機號碼</div>
+                            </div>
+                            <div class="col-sm-8">
+                                <label for="signupEmail" class="form-label">Email</label>
+                                <input type="email" class="form-control" id="signupEmail" required autocomplete="email">
+                                <div class="invalid-feedback">請輸入正確的 Email</div>
+                            </div>
+                            <div class="col-sm-4">
+                                <label for="signupPeople" class="form-label">人數</label>
+                                <select class="form-select" id="signupPeople" required>
+                                    <option value="">請選擇</option>
+                                    <option value="1">1 位</option>
+                                    <option value="2">2 位</option>
+                                    <option value="3">3 位</option>
+                                    <option value="4">4 位</option>
+                                </select>
+                                <div class="invalid-feedback">請選擇人數</div>
+                            </div>
+                            <div class="col-12">
+                                <label for="signupNote" class="form-label">備註 <small class="text-muted">（選填）</small></label>
+                                <textarea class="form-control" id="signupNote" rows="2" maxlength="200"
+                                    placeholder="例如：不吃海鮮、需要素食"></textarea>
+                            </div>
+                            <div class="col-12">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="signupAge" required>
+                                    <label class="form-check-label" for="signupAge">我已年滿 18 歲，且活動後不會酒駕</label>
+                                    <div class="invalid-feedback">請勾選確認</div>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                    <div id="signupError" aria-live="polite"></div>
+                    <p class="small text-muted mt-3 mb-0"><i class="bi bi-info-circle me-1" aria-hidden="true"></i>
+                        練習用：表單會送到 JSONPlaceholder 測試伺服器，它只會回傳假的報名編號，不會真的儲存資料或寄信。</p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">取消</button>
+                    <!-- form="signupForm"：按鈕在 <form> 外面，也能送出那張表單 -->
+                    <button type="submit" class="btn btn-warning" form="signupForm" id="signupSubmit">送出報名</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========== Toast 通知容器 ==========
+         position-fixed bottom-0 end-0：固定在畫面右下角；Toast 由 JavaScript 產生後放進來 -->
+    <div class="toast-container position-fixed bottom-0 end-0 p-3" id="toastArea"></div>
+
     <!-- ========== 年齡確認視窗（Modal） ==========
          data-bs-backdrop="static"：點背景不會關閉
          data-bs-keyboard="false"：按 Esc 也不會關閉
@@ -1767,6 +1906,8 @@
 
     <!-- Ukiyo.js 視差套件（從 CDN 載入，需要連上網路） -->
     <script src="https://cdn.jsdelivr.net/npm/ukiyojs@4.1.2/dist/ukiyo.min.js"></script>
+    <!-- Leaflet 互動地圖 -->
+    <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
     <script>
         // 使用者在系統裡開啟「減少動態效果」時，就不啟用視差
         var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -2179,7 +2320,11 @@
                         </ul>
 
                         <div class="d-flex align-items-center justify-content-between mb-2">
-                            <h3 class="h6 fw-bold mb-0"><i class="bi bi-journal-text me-1" aria-hidden="true"></i>做法</h3>
+                            <div class="d-flex align-items-center gap-2">
+                                <h3 class="h6 fw-bold mb-0"><i class="bi bi-journal-text me-1" aria-hidden="true"></i>做法</h3>
+                                ${canSpeak ? `<button type="button" class="btn btn-outline-secondary btn-sm py-0" id="speakSteps" aria-pressed="false">
+                                    <i class="bi bi-volume-up me-1" aria-hidden="true"></i>朗讀</button>` : ''}
+                            </div>
                             ${hasZh ? `
                             <!-- 中文 / English 切換：Bootstrap 的 Pills，data-bs-toggle="pill" 不用寫 JavaScript 就能切換 -->
                             <ul class="nav nav-pills recipe-tabs small" role="tablist">
@@ -2204,8 +2349,147 @@
                             </div>
                         </div>
                     </div>
+                </div>
+
+                <!-- 下酒菜推薦（TheMealDB），由 loadPairing() 填入 -->
+                <div class="border-top mt-4 pt-3">
+                    <h3 class="h6 fw-bold mb-1"><i class="bi bi-egg-fried me-1" aria-hidden="true"></i>下酒菜推薦</h3>
+                    <p class="small text-muted mb-3" id="pairingReason"></p>
+                    <div class="row row-cols-1 row-cols-sm-3 g-3" id="pairingList"></div>
+                    <p class="small text-muted mt-2 mb-0">料理資料：<a href="https://www.themealdb.com/" target="_blank" rel="noopener">TheMealDB</a>（菜名為英文）</p>
                 </div>`;
+
+            loadPairing(ingredients);
         });
+
+        // 關閉視窗時停止朗讀
+        cocktailModalEl.addEventListener('hide.bs.modal', function () {
+            if (canSpeak) {
+                speechSynthesis.cancel();
+            }
+        });
+
+        // ===== 朗讀做法（Web Speech API 的語音合成，瀏覽器內建、不用連網） =====
+        var canSpeak = 'speechSynthesis' in window;
+
+        function setSpeakButton(button, speaking) {
+            button.innerHTML = speaking
+                ? '<i class="bi bi-stop-fill me-1" aria-hidden="true"></i>停止'
+                : '<i class="bi bi-volume-up me-1" aria-hidden="true"></i>朗讀';
+            button.setAttribute('aria-pressed', speaking);
+        }
+
+        // 朗讀按鈕是每次打開視窗才產生的，所以用事件委派
+        document.getElementById('cocktailModalBody').addEventListener('click', function (event) {
+            var button = event.target.closest('#speakSteps');
+            if (!button) {
+                return;
+            }
+            if (speechSynthesis.speaking) {
+                speechSynthesis.cancel();
+                setSpeakButton(button, false);
+                return;
+            }
+            // 唸目前顯示的那個語言（中文頁籤或 English 頁籤）
+            var pane = document.querySelector('#cocktailModalBody .tab-pane.active');
+            var isEnglish = pane.id === 'recipeEn';
+            var steps = Array.from(pane.querySelectorAll('li')).map(function (li, i) {
+                return (isEnglish ? 'Step ' + (i + 1) + '. ' : '第' + (i + 1) + '步，') + li.textContent.replace(/[。.]\s*$/, '');   // 去掉句尾標點，避免接起來變「。。」
+            });
+            // SpeechSynthesisUtterance：一段要唸的文字；lang 決定用哪種語言的聲音
+            var utterance = new SpeechSynthesisUtterance(steps.join(isEnglish ? ' ' : '。'));
+            utterance.lang = isEnglish ? 'en-US' : 'zh-TW';
+            utterance.rate = 0.95;
+            utterance.onend = function () { setSpeakButton(button, false); };
+            utterance.onerror = function () { setSpeakButton(button, false); };
+            speechSynthesis.speak(utterance);
+            setSpeakButton(button, true);
+        });
+
+        // ===== 下酒菜推薦（TheMealDB：和 TheCocktailDB 同一個團隊的料理資料庫） =====
+        // filter.php?c=分類 或 filter.php?a=國家：回傳那一類的料理（只有名稱、照片、編號）
+        // lookup.php?i=編號：回傳完整資料（分類、國家、做法影片）
+        var MEAL_API = 'https://www.themealdb.com/api/json/v1/1/';
+        var MEAL_CATEGORY_ZH = {
+            beef: '牛肉', breakfast: '早餐', chicken: '雞肉', dessert: '甜點', goat: '山羊肉', lamb: '羊肉',
+            miscellaneous: '其他', pasta: '義大利麵', pork: '豬肉', seafood: '海鮮', side: '配菜',
+            starter: '前菜', vegan: '純素', vegetarian: '蔬食'
+        };
+        var MEAL_AREA_ZH = {
+            american: '美式', british: '英式', canadian: '加拿大', chinese: '中式', french: '法式', greek: '希臘',
+            indian: '印度', irish: '愛爾蘭', italian: '義式', jamaican: '牙買加', japanese: '日式', mexican: '墨西哥',
+            moroccan: '摩洛哥', spanish: '西班牙', thai: '泰式', turkish: '土耳其', vietnamese: '越南',
+            argentina: '阿根廷', argentinian: '阿根廷', algerian: '阿爾及利亞', croatian: '克羅埃西亞', dutch: '荷蘭',
+            egyptian: '埃及', filipino: '菲律賓', kenyan: '肯亞', malaysian: '馬來西亞', norwegian: '挪威', polish: '波蘭',
+            portuguese: '葡萄牙', russian: '俄式', tunisian: '突尼西亞', ukrainian: '烏克蘭'
+        };
+
+        // 搭配規則：依照材料裡的基酒，決定要找哪一類料理（由上往下，第一個符合的就用）
+        var PAIRING_RULES = [
+            { test: /tequila|mezcal/, filter: 'a=Mexican', reason: '龍舌蘭調酒，配墨西哥料理最對味。' },
+            { test: /rum|cacha/, filter: 'a=Jamaican', reason: '蘭姆酒來自加勒比海，配牙買加的香料料理。' },
+            { test: /whisk|bourbon|scotch|rye/, filter: 'c=Beef', reason: '威士忌的煙燻與橡木桶香，和牛肉料理很搭。' },
+            { test: /brandy|cognac|coffee|kahlua|baileys|cream|cacao|chocolate/, filter: 'c=Dessert', reason: '甜潤的白蘭地或咖啡、奶酒調酒，配甜點剛好。' },
+            // \b：單字邊界，避免 ginger（薑汁）也被當成 gin
+            { test: /\bgin\b|vodka|champagne|prosecco|wine/, filter: 'c=Seafood', reason: '清爽的琴酒、伏特加或氣泡酒，適合配海鮮。' },
+            { test: /.*/, filter: 'c=Starter', reason: '來點開胃前菜，邊吃邊喝。' }
+        ];
+
+        var mealListCache = {};
+        var pairingRequestId = 0;
+
+        // 從陣列隨機挑 n 個（先打亂順序再取前面幾個）
+        function pickRandom(list, n) {
+            return list.slice().sort(function () { return Math.random() - 0.5; }).slice(0, n);
+        }
+
+        async function loadPairing(ingredients) {
+            var requestId = ++pairingRequestId;
+            var names = ingredients.map(function (item) { return item.name.toLowerCase(); }).join(' ');
+            var rule = PAIRING_RULES.find(function (r) { return r.test.test(names); });
+            var listEl = document.getElementById('pairingList');
+            document.getElementById('pairingReason').textContent = rule.reason;
+            listEl.innerHTML = '<div class="col">' + spinnerHtml('正在挑選下酒菜…') + '</div>';
+
+            try {
+                var meals = mealListCache[rule.filter];
+                if (!meals) {
+                    meals = (await (await fetch(MEAL_API + 'filter.php?' + rule.filter)).json()).meals || [];
+                    mealListCache[rule.filter] = meals;
+                }
+                // 隨機挑 3 道，再分別查完整資料（Promise.all 同時查）
+                var details = await Promise.all(pickRandom(meals, 3).map(function (meal) {
+                    return fetch(MEAL_API + 'lookup.php?i=' + meal.idMeal)
+                        .then(function (r) { return r.json(); })
+                        .then(function (data) { return data.meals[0]; });
+                }));
+                if (requestId !== pairingRequestId) {
+                    return;   // 使用者已經換看別杯酒了
+                }
+                listEl.innerHTML = details.map(function (meal) {
+                    var category = MEAL_CATEGORY_ZH[(meal.strCategory || '').toLowerCase()] || meal.strCategory;
+                    var area = MEAL_AREA_ZH[(meal.strArea || '').toLowerCase()] || meal.strArea;
+                    return `
+                        <div class="col">
+                            <div class="card h-100 pairing-card">
+                                <img src="${escapeHtml(meal.strMealThumb)}/preview" alt="${escapeHtml(meal.strMeal)}" class="card-img-top" loading="lazy">
+                                <div class="card-body p-2">
+                                    <p class="small fw-bold mb-1">${escapeHtml(meal.strMeal)}</p>
+                                    <span class="badge bg-secondary">${escapeHtml(area)}</span>
+                                    <span class="badge bg-warning text-dark">${escapeHtml(category)}</span>
+                                </div>
+                                ${meal.strYoutube ? `<div class="card-footer bg-transparent border-0 p-2 pt-0">
+                                    <a href="${escapeHtml(meal.strYoutube)}" target="_blank" rel="noopener" class="small">
+                                        <i class="bi bi-youtube me-1" aria-hidden="true"></i>看做法影片</a></div>` : ''}
+                            </div>
+                        </div>`;
+                }).join('');
+            } catch (error) {
+                if (requestId === pairingRequestId) {
+                    listEl.innerHTML = '<div class="col-12"><p class="small text-muted mb-0"><i class="bi bi-wifi-off me-1" aria-hidden="true"></i>暫時查不到料理資料。</p></div>';
+                }
+            }
+        }
 
         // ===== 今晚適合喝什麼（Open-Meteo 天氣 API） =====
         // API 說明：https://open-meteo.com/en/docs
@@ -2634,6 +2918,7 @@
                 happyHourEl.innerHTML = `<i class="bi bi-sunset me-1" aria-hidden="true"></i>今天 ${today.label} 日落・距離 Happy Hour（調酒 9 折）還有 <span class="font-monospace">${formatCountdown(today.at - now)}</span>`;
             } else if (now < today.at + HAPPY_HOUR_MS) {
                 happyHourEl.innerHTML = `<i class="bi bi-stars me-1" aria-hidden="true"></i>Happy Hour 進行中！全品項調酒 9 折，還剩 <span class="font-monospace">${formatCountdown(today.at + HAPPY_HOUR_MS - now)}</span>`;
+                sendHappyHourNotice(today);
             } else {
                 happyHourEl.innerHTML = `<i class="bi bi-moon-stars me-1" aria-hidden="true"></i>今天的 Happy Hour 已結束，明天 ${happySunsets[1].label} 日落見`;
             }
@@ -2641,6 +2926,66 @@
 
         // setInterval：每 1000 毫秒（1 秒）執行一次，讓倒數一直更新
         setInterval(updateHappyHour, 1000);
+
+        // ----- Happy Hour 開始時提醒（Notification API） -----
+        // 只在網頁開著的時候有效；關掉網頁就不會提醒（要背景提醒得用 Service Worker，比較進階）
+        var happyNotifyBtn = document.getElementById('happyNotify');
+        var happyNotifyOn = false;      // 使用者有沒有按「提醒我」
+        var happyNotifiedAt = null;     // 已經提醒過哪一天的 Happy Hour，避免每秒都跳通知
+
+        function setNotifyButton(on) {
+            happyNotifyOn = on;
+            happyNotifyBtn.innerHTML = on
+                ? '<i class="bi bi-bell-fill me-1" aria-hidden="true"></i>已設定提醒（點一下取消）'
+                : '<i class="bi bi-bell me-1" aria-hidden="true"></i>開始時提醒我';
+            happyNotifyBtn.setAttribute('aria-pressed', on);
+        }
+
+        function sendHappyHourNotice(today) {
+            if (!happyNotifyOn || happyNotifiedAt === today.at) {
+                return;
+            }
+            happyNotifiedAt = today.at;
+            // new Notification(標題, 選項)：跳出作業系統的通知
+            new Notification('Happy Hour 開始了！', {
+                body: '橡木桶洋酒館：接下來 2 小時全品項調酒 9 折。',
+                tag: 'happy-hour'   // 同一個 tag 只會顯示一則，不會重複
+            });
+            showToast('Happy Hour 開始了！全品項調酒 9 折', 'stars');
+            setNotifyButton(false);
+        }
+
+        // 瀏覽器不支援，或不是安全連線（https / localhost）時，不顯示按鈕
+        if ('Notification' in window && window.isSecureContext) {
+            happyNotifyBtn.classList.remove('d-none');
+            setNotifyButton(false);
+        }
+
+        happyNotifyBtn.addEventListener('click', async function () {
+            if (happyNotifyOn) {
+                setNotifyButton(false);
+                showToast('已取消 Happy Hour 提醒', 'bell-slash');
+                return;
+            }
+            var now = Date.now();
+            if (happySunsets && now >= happySunsets[0].at && now < happySunsets[0].at + HAPPY_HOUR_MS) {
+                showToast('Happy Hour 正在進行中，現在來就有 9 折！', 'stars');
+                return;
+            }
+            if (happySunsets && now >= happySunsets[0].at + HAPPY_HOUR_MS) {
+                showToast(`今天的 Happy Hour 已結束，明天 ${happySunsets[1].label} 日落見`, 'moon-stars');
+                return;
+            }
+            // requestPermission()：瀏覽器跳出「允許通知嗎？」，回傳 granted（允許）、denied（封鎖）或 default（沒選）
+            var permission = await Notification.requestPermission();
+            if (permission === 'granted') {
+                setNotifyButton(true);
+                happyNotifiedAt = null;
+                showToast('設定好了！Happy Hour 開始時會通知你<br><small class="text-white-50">網頁要保持開啟才收得到</small>', 'bell-fill');
+            } else if (permission === 'denied') {
+                showToast('通知被封鎖了，可以點網址列左邊的圖示重新允許。', 'bell-slash');
+            }
+        });
 
         // ===== 4. 國定假日（Taiwan Calendar，放在 jsDelivr 上的 JSON 檔） =====
         // 每一年一個檔案，每一天一筆：{ date: "20261225", week: "五", isHoliday: true, description: "行憲紀念日" }
@@ -2962,15 +3307,16 @@
             }
             nearestBtn.disabled = true;
             nearestStatus.innerHTML = spinnerHtml('正在取得你的位置…（瀏覽器會先詢問是否允許）', 'text-white-50');
-            navigator.geolocation.getCurrentPosition(showNearestStore, showLocationError, {
+            navigator.geolocation.getCurrentPosition(function (position) {
+                showNearestStore(position.coords.latitude, position.coords.longitude, "你");
+            }, showLocationError, {
                 timeout: 10000,          // 最多等 10 秒
                 maximumAge: 5 * 60000    // 5 分鐘內取得過的位置可以直接用
             });
         });
 
-        async function showNearestStore(position) {
-            var lat = position.coords.latitude;
-            var lng = position.coords.longitude;
+        // lat、lng：起點座標；fromLabel：起點的名稱（定位時是「你」，輸入地址時是那個地點）
+        async function showNearestStore(lat, lng, fromLabel) {
             var keys = Object.keys(STORES);   // STORES 是「今晚適合喝什麼」定義的三間門市座標
 
             // 先算直線距離；路線服務連不上時就用這個
@@ -2979,6 +3325,8 @@
             });
 
             nearestStatus.innerHTML = spinnerHtml('正在計算開車路線…', 'text-white-50');
+            nearestBtn.disabled = true;
+            addressBtn.disabled = true;
             try {
                 // OSRM 的座標順序是「經度,緯度」，第 0 個是我的位置，後面是三間門市
                 var coords = [lng + ',' + lat].concat(keys.map(function (key) {
@@ -3012,10 +3360,15 @@
             var nearest = results[0];
             // 用 JavaScript 切換頁籤，等於幫使用者點了那一間門市
             bootstrap.Tab.getOrCreateInstance(document.getElementById('tab-' + nearest.key)).show();
-            nearestStatus.innerHTML = `<i class="bi bi-geo-alt-fill text-warning me-1" aria-hidden="true"></i>離你最近的是 <strong class="text-white">${escapeHtml(STORES[nearest.key].name)}</strong>，`
+            nearestStatus.innerHTML = `<i class="bi bi-geo-alt-fill text-warning me-1" aria-hidden="true"></i>離${escapeHtml(fromLabel)}最近的是 <strong class="text-white">${escapeHtml(STORES[nearest.key].name)}</strong>，`
                 + (nearest.minutes !== null ? `開車約 ${formatMinutes(nearest.minutes)}（${formatKm(nearest.km)}）。` : `直線距離約 ${formatKm(nearest.km)}。`)
-                + '<br><span class="text-white-50">你的位置只用來計算距離（會傳給 OSRM 路線服務），不會被儲存。</span>';
+                + '<br><span class="text-white-50">位置只用來計算距離（會傳給 OSRM 路線服務），不會被儲存。</span>';
             nearestBtn.disabled = false;
+            addressBtn.disabled = false;
+
+            // 在互動地圖上標出起點（地圖還沒建立的話，先記下來，建立時再畫）
+            startPoint = { lat: lat, lng: lng, label: fromLabel };
+            drawStartPoint();
         }
 
         function showLocationError(error) {
@@ -3027,6 +3380,315 @@
             nearestStatus.innerHTML = `<i class="bi bi-exclamation-circle me-1" aria-hidden="true"></i>${messages[error.code] || '定位失敗，請再試一次。'}`;
             nearestBtn.disabled = false;
         }
+
+        // ===== 8. 輸入地址找最近門市（Nominatim：OpenStreetMap 的地址查詢） =====
+        // search?q=地址：回傳符合的地點與經緯度；countrycodes=tw 只找台灣
+        // 使用規定：每秒最多 1 次，所以只在按下「查詢」時才查，不做邊打字邊查
+        var addressForm = document.getElementById('addressForm');
+        var addressInput = document.getElementById('addressInput');
+        var addressBtn = document.getElementById('addressBtn');
+
+        addressForm.addEventListener('submit', async function (event) {
+            event.preventDefault();   // 不要真的送出表單（會重新整理網頁）
+            addressInput.value = addressInput.value.trim();
+            if (!addressForm.checkValidity()) {
+                addressForm.classList.add('was-validated');
+                return;
+            }
+            addressForm.classList.remove('was-validated');
+            addressBtn.disabled = true;
+            nearestStatus.innerHTML = spinnerHtml('正在查詢地址…', 'text-white-50');
+            try {
+                var response = await fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&countrycodes=tw&accept-language=zh-TW&q='
+                    + encodeURIComponent(addressInput.value));
+                var places = await response.json();
+                if (places.length === 0) {
+                    nearestStatus.innerHTML = `<i class="bi bi-question-circle me-1" aria-hidden="true"></i>找不到「${escapeHtml(addressInput.value)}」，試試更完整的地址或知名地標。`;
+                    addressBtn.disabled = false;
+                    return;
+                }
+                // name 是地點名稱；沒有的話就用使用者輸入的文字
+                showNearestStore(Number(places[0].lat), Number(places[0].lon), '「' + (places[0].name || addressInput.value) + '」');
+            } catch (error) {
+                nearestStatus.innerHTML = '<i class="bi bi-wifi-off me-1" aria-hidden="true"></i>地址查詢服務暫時連不上，請稍後再試。';
+                addressBtn.disabled = false;
+            }
+        });
+
+        // ===== 9. 全部門市互動地圖（Leaflet + OpenStreetMap 圖磚） =====
+        var storesMap = null;      // 第一次切到「全部門市」頁籤才建立
+        var startPoint = null;     // 找最近門市時的起點
+        var startMarker = null;
+
+        function buildStoresMap() {
+            if (typeof L === 'undefined') {
+                document.getElementById('storesMap').innerHTML =
+                    '<p class="p-3 mb-0"><i class="bi bi-wifi-off me-1" aria-hidden="true"></i>地圖套件載入失敗，請確認網路連線。</p>';
+                return;
+            }
+            // scrollWheelZoom: false：避免捲動網頁經過地圖時，被地圖「吃掉」變成縮放
+            storesMap = L.map('storesMap', { scrollWheelZoom: false });
+            L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                maxZoom: 19,
+                attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+            }).addTo(storesMap);
+
+            // 點一下地圖後才允許滾輪縮放
+            storesMap.on('click', function () { storesMap.scrollWheelZoom.enable(); });
+
+            var bounds = [];
+            Object.keys(STORES).forEach(function (key) {
+                var store = STORES[key];
+                // divIcon：用 HTML 當標記，這裡放 Bootstrap Icons 的定位圖示
+                var icon = L.divIcon({
+                    className: 'store-pin',
+                    html: '<i class="bi bi-geo-alt-fill" aria-hidden="true"></i>',
+                    iconSize: [36, 36],
+                    iconAnchor: [18, 34],     // 圖示尖端對準門市位置
+                    popupAnchor: [0, -30]
+                });
+                L.marker([store.lat, store.lng], { icon: icon, title: store.name }).addTo(storesMap)
+                    .bindPopup(`<strong>${escapeHtml(store.name)}</strong><br>
+                        <button type="button" class="btn btn-dark btn-sm mt-2" data-show-store="${key}">看這間門市</button>`);
+                bounds.push([store.lat, store.lng]);
+            });
+            // fitBounds：自動縮放到剛好看得到全部門市
+            storesMap.fitBounds(bounds, { padding: [40, 40] });
+            drawStartPoint();
+        }
+
+        function drawStartPoint() {
+            if (!storesMap || !startPoint) {
+                return;
+            }
+            if (startMarker) {
+                startMarker.remove();
+            }
+            startMarker = L.marker([startPoint.lat, startPoint.lng], {
+                icon: L.divIcon({ className: 'me-pin', iconSize: [18, 18] }),
+                title: '起點'
+            }).addTo(storesMap).bindPopup(escapeHtml(startPoint.label) + '的位置');
+        }
+
+        // shown.bs.tab：頁籤切換完成（地圖容器已經顯示）才建立地圖
+        // Leaflet 在看不見的容器裡算不出大小，所以之後每次切回來都要 invalidateSize() 重新計算
+        document.getElementById('tab-all').addEventListener('shown.bs.tab', function () {
+            if (!storesMap) {
+                buildStoresMap();
+            } else {
+                storesMap.invalidateSize();
+            }
+        });
+
+        // 地圖標記泡泡裡的「看這間門市」按鈕（泡泡是後來產生的，所以用事件委派）
+        document.getElementById('storesMap').addEventListener('click', function (event) {
+            var btn = event.target.closest('[data-show-store]');
+            if (btn) {
+                bootstrap.Tab.getOrCreateInstance(document.getElementById('tab-' + btn.dataset.showStore)).show();
+            }
+        });
+
+        // ===== 10. 門市附近的捷運站（Overpass API：查詢 OpenStreetMap 的資料） =====
+        // 用 Overpass 的查詢語言，一次問三間門市 1 公里內的車站；
+        // 台中勤美附近沒有捷運，所以另外問 300 公尺內的公車站
+        var OVERPASS_SERVERS = [
+            'https://overpass-api.de/api/interpreter',
+            'https://maps.mail.ru/osm/tools/overpass/api/interpreter'   // 備用伺服器
+        ];
+        var TRANSIT_TYPES = { subway: '捷運', light_rail: '輕軌', train: '火車' };
+
+        function overpassQuery() {
+            var parts = Object.keys(STORES).map(function (key) {
+                var s = STORES[key];
+                return `node(around:1000,${s.lat},${s.lng})[railway=station];node(around:300,${s.lat},${s.lng})[highway=bus_stop];`;
+            });
+            return '[out:json][timeout:25];(' + parts.join('') + ');out body;';
+        }
+
+        // 同時問兩台伺服器，誰先成功就用誰（Promise.any）；25 秒都沒回應就放棄
+        function fetchOverpass(query) {
+            var controller = new AbortController();
+            var timer = setTimeout(function () { controller.abort(); }, 25000);
+            return Promise.any(OVERPASS_SERVERS.map(function (url) {
+                return fetch(url, { method: 'POST', body: 'data=' + encodeURIComponent(query), signal: controller.signal })
+                    .then(function (response) {
+                        if (!response.ok) throw new Error('HTTP ' + response.status);
+                        return response.json();
+                    });
+            })).finally(function () {
+                clearTimeout(timer);
+                controller.abort();   // 已經有答案了，取消另一台還沒回來的請求
+            });
+        }
+
+        async function loadTransit() {
+            var targets = document.querySelectorAll('[data-transit]');
+            targets.forEach(function (el) {
+                el.innerHTML = spinnerHtml('正在查詢附近的大眾運輸…（公用伺服器有時比較慢）', 'text-white-50');
+            });
+            try {
+                var data = await fetchOverpass(overpassQuery());
+                targets.forEach(function (el) {
+                    var store = STORES[el.dataset.transit];
+                    var stations = {};
+                    var busStops = {};
+                    data.elements.forEach(function (node) {
+                        var name = node.tags && node.tags.name;
+                        var meters = Math.round(distanceKm(store.lat, store.lng, node.lat, node.lon) * 1000);
+                        if (!name) return;
+                        if (node.tags.railway === 'station' && meters <= 1000) {
+                            // 同一個站可能同時是捷運站和輕軌站，名稱相同只留最近的那筆
+                            var type = TRANSIT_TYPES[node.tags.station] || '車站';
+                            var label = name + '（' + type + '）';
+                            if (!stations[label] || meters < stations[label]) stations[label] = meters;
+                        } else if (node.tags.highway === 'bus_stop' && meters <= 300) {
+                            if (!busStops[name] || meters < busStops[name]) busStops[name] = meters;
+                        }
+                    });
+                    el.innerHTML = transitHtml(stations, busStops);
+                });
+            } catch (error) {
+                targets.forEach(function (el) {
+                    el.innerHTML = '<i class="bi bi-wifi-off me-1" aria-hidden="true"></i>附近交通資訊暫時查不到。'
+                        + '<button type="button" class="btn btn-link btn-sm link-warning p-0 ms-1 align-baseline" data-transit-retry>再試一次</button>';
+                });
+            }
+        }
+
+        // { 名稱: 距離 } → 依距離排序，取最近的幾個，變成「象山（捷運）350 公尺」這種文字
+        function nearestList(map, max) {
+            return Object.keys(map).sort(function (a, b) { return map[a] - map[b]; }).slice(0, max)
+                .map(function (name) { return escapeHtml(name) + ' ' + map[name] + ' 公尺'; }).join('、');
+        }
+
+        function transitHtml(stations, busStops) {
+            var html = '<i class="bi bi-train-front text-warning me-1" aria-hidden="true"></i><strong class="text-white">喝酒不開車，搭大眾運輸回家</strong><br>';
+            if (Object.keys(stations).length) {
+                html += '附近車站：' + nearestList(stations, 3);
+            } else if (Object.keys(busStops).length) {
+                html += '附近 1 公里內沒有捷運站；公車站：' + nearestList(busStops, 3);
+            } else {
+                html += '附近查不到車站，建議搭計程車或找代駕。';
+            }
+            return html + '<br><span class="text-white-50">資料來源：OpenStreetMap（Overpass API）</span>';
+        }
+
+        document.getElementById('stores').addEventListener('click', function (event) {
+            if (event.target.closest('[data-transit-retry]')) {
+                loadTransit();
+            }
+        });
+
+        whenNearViewport(document.getElementById('stores'), loadTransit);
+
+        // ===== 11. Toast 通知 =====
+        // 每次都產生一個新的 Toast，顯示完（hidden.bs.toast）就從畫面上移除
+        function showToast(html, icon) {
+            var toastEl = document.createElement('div');
+            toastEl.className = 'toast align-items-center text-white bg-dark border-0';
+            toastEl.setAttribute('role', 'status');
+            toastEl.setAttribute('aria-live', 'polite');
+            toastEl.setAttribute('aria-atomic', 'true');
+            toastEl.innerHTML = `
+                <div class="d-flex">
+                    <div class="toast-body"><i class="bi bi-${icon || 'check-circle-fill'} text-warning me-2" aria-hidden="true"></i>${html}</div>
+                    <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="關閉"></button>
+                </div>`;
+            document.getElementById('toastArea').appendChild(toastEl);
+            toastEl.addEventListener('hidden.bs.toast', function () { toastEl.remove(); });
+            new bootstrap.Toast(toastEl, { delay: 5000 }).show();
+        }
+
+        // ===== 12. 送出表單（JSONPlaceholder：練習用的假後端） =====
+        // POST 到 /posts 會回傳 201 和一個假的 id，但不會真的儲存
+        async function postForm(data) {
+            var response = await fetch('https://jsonplaceholder.typicode.com/posts', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json; charset=UTF-8' },
+                body: JSON.stringify(data)   // 把物件轉成 JSON 文字送出
+            });
+            if (!response.ok) {
+                throw new Error('HTTP ' + response.status);
+            }
+            return response.json();
+        }
+
+        // 送出中：按鈕停用並顯示 Spinner；完成後恢復原本的文字
+        function setLoading(button, loading, text) {
+            button.disabled = loading;
+            button.innerHTML = loading
+                ? '<span class="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span>送出中…'
+                : text;
+        }
+
+        // ----- 活動報名 -----
+        var signupModalEl = document.getElementById('signupModal');
+        var signupForm = document.getElementById('signupForm');
+        var signupSubmit = document.getElementById('signupSubmit');
+        var signupError = document.getElementById('signupError');
+        var signupCard = null;   // 正在報名的那張活動卡片
+
+        signupModalEl.addEventListener('show.bs.modal', function (event) {
+            signupCard = event.relatedTarget.closest('.event-card');
+            document.getElementById('signupEvent').textContent =
+                formatYmd(signupCard.dataset.date.replace(/-/g, '')) + '・' + signupCard.dataset.title;
+            signupForm.reset();                          // 清空上次填的內容
+            signupForm.classList.remove('was-validated');
+            signupError.innerHTML = '';
+        });
+
+        signupForm.addEventListener('submit', async function (event) {
+            event.preventDefault();
+            // checkValidity()：依照 required、pattern、type="email" 等規則檢查整張表單
+            if (!signupForm.checkValidity()) {
+                signupForm.classList.add('was-validated');   // 顯示紅框與錯誤訊息
+                signupForm.querySelector(':invalid').focus(); // 游標移到第一個有問題的欄位
+                return;
+            }
+            signupForm.classList.add('was-validated');
+            signupError.innerHTML = '';
+            setLoading(signupSubmit, true);
+            try {
+                var result = await postForm({
+                    event: signupCard.dataset.title,
+                    date: signupCard.dataset.date,
+                    name: document.getElementById('signupName').value,
+                    phone: document.getElementById('signupPhone').value,
+                    email: document.getElementById('signupEmail').value,
+                    people: Number(document.getElementById('signupPeople').value),
+                    note: document.getElementById('signupNote').value
+                });
+                bootstrap.Modal.getInstance(signupModalEl).hide();
+                showToast(`報名成功！「${escapeHtml(signupCard.dataset.title)}」報名編號 #${escapeHtml(result.id)}<br><small class="text-white-50">練習用的假報名，不會收到確認信</small>`);
+            } catch (error) {
+                signupError.innerHTML = `<div class="alert alert-danger small mt-3 mb-0"><i class="bi bi-wifi-off me-1" aria-hidden="true"></i>送出失敗，請檢查網路後再試一次。</div>`;
+            } finally {
+                setLoading(signupSubmit, false, '送出報名');
+            }
+        });
+
+        // ----- 電子報訂閱 -----
+        var newsletterForm = document.getElementById('newsletterForm');
+        newsletterForm.addEventListener('submit', async function (event) {
+            event.preventDefault();
+            if (!newsletterForm.checkValidity()) {
+                newsletterForm.classList.add('was-validated');
+                return;
+            }
+            var button = newsletterForm.querySelector('[type="submit"]');
+            var original = button.innerHTML;
+            setLoading(button, true);
+            try {
+                await postForm({ email: document.getElementById('newsletterEmail').value });
+                newsletterForm.reset();
+                newsletterForm.classList.remove('was-validated');
+                showToast('訂閱成功！下個月起會收到新品與活動消息<br><small class="text-white-50">練習用的假訂閱，不會真的寄信</small>', 'envelope-check-fill');
+            } catch (error) {
+                showToast('訂閱失敗，請檢查網路後再試一次。', 'wifi-off');
+            } finally {
+                setLoading(button, false, original);
+            }
+        });
 
         // ===== 年齡確認視窗 =====
         // 不記住答案：每次打開或重新整理網頁都會再問一次
