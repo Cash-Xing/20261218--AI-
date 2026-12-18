@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "static",
+      "runtimeExecutable": "node",
+      "runtimeArgs": ["C:/Users/111401/AppData/Local/Temp/claude/s/080956774710/scratchpad/serve.js", "D:/115020曾智鑫/20261218 bootstrap", "5500"],
+      "port": 5500
+    }
+  ]
+}
