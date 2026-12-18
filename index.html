@@ -605,11 +605,15 @@
     <section id="knowledge" class="bg-dark text-white">
         <div class="row g-0">
 
-            <!-- 左：圖片
-                 position-relative 的容器 + position-absolute 撐滿的圖片 = 圖片高度自動跟著右邊內容 -->
-            <div class="col-lg-5 knowledge-img position-relative">
+            <!-- 左：圖片（用 Ukiyo.js 做視差）
+                 position-relative 的容器 + position-absolute 撐滿的圖片 = 圖片高度自動跟著右邊內容
+                 class="ukiyo"：讓 Ukiyo.js 找到這張圖（初始化程式在頁面最下方）
+                 data-u-scale：圖片放大倍率，放大後才有多出來的空間可以上下移動（建議 1～2）
+                 data-u-speed：視差移動的速度（建議 1～2） -->
+            <div class="col-lg-5 knowledge-img position-relative overflow-hidden">
                 <img src="https://images.unsplash.com/photo-1572116469696-31de0f17cc34?w=1200&q=80&auto=format&fit=crop"
-                    class="position-absolute top-0 start-0 w-100 h-100" alt="燈光溫暖的酒吧吧台">
+                    class="ukiyo position-absolute top-0 start-0 w-100 h-100" alt="燈光溫暖的酒吧吧台"
+                    data-u-scale="1.4" data-u-speed="1.5">
             </div>
 
             <!-- 右：文字內容 -->
@@ -1044,6 +1048,26 @@
     <!-- <script src='https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.9/js/bootstrap.esm.js'
         integrity='sha512-MA35OUoqeyGjLnBt+VV+G09wIjX2XOZouKONsamE4RpX5vN3wQC5mGdubNRpYKdAgBgjEDpjIN7M/JlClYv03g=='
         crossorigin='anonymous'></script> -->
+
+    <!-- Ukiyo.js 視差套件（從 CDN 載入，需要連上網路） -->
+    <script src="https://cdn.jsdelivr.net/npm/ukiyojs@4.1.2/dist/ukiyo.min.js"></script>
+    <script>
+        // 找出所有 class="ukiyo" 的元素，套用視差效果
+        // 個別圖片寫在 data-u-* 的設定會優先於這裡的預設值
+        var parallax = new Ukiyo('.ukiyo', {
+            willChange: true   // 提示瀏覽器這個元素會移動，捲動起來更順
+        });
+
+        // 品酒知識的手風琴展開／收合後，區塊高度會改變
+        // 監聽 Bootstrap 的 shown / hidden 事件，請 Ukiyo 重新計算圖片尺寸
+        var knowledgeAccordion = document.getElementById('knowledgeAccordion');
+        knowledgeAccordion.addEventListener('shown.bs.collapse', function () {
+            parallax.reset();
+        });
+        knowledgeAccordion.addEventListener('hidden.bs.collapse', function () {
+            parallax.reset();
+        });
+    </script>
 </body>
 
 </html>
