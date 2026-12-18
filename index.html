@@ -26,6 +26,83 @@
             filter: brightness(45%);  /* 壓暗圖片，讓白色文字更清楚 */
         }
 
+        /* 【視差需要】Bootstrap 預設會把沒顯示的那幾張設成 display: none，
+           Ukiyo.js 量不到隱藏圖片的尺寸，換到那一張時圖片會是空白的。
+           淡入淡出模式（carousel-fade）本來就是靠透明度切換，
+           所以讓每一張都保持 display: block，看不見的那幾張透明度是 0。
+           注意：這個寫法只適用於 carousel-fade，滑動模式不能這樣改。 */
+        .hero-carousel.carousel-fade .carousel-item {
+            display: block;
+        }
+
+        /* ----- 效果 4：Ken Burns（圖片在停留期間緩慢放大） -----
+           放大是加在包住圖片的 .hero-media 上，不是加在 <img> 上，
+           因為 <img> 的 transform 已經被 Ukiyo.js 拿去做視差位移，兩個會互相蓋掉 */
+        .hero-media {
+            transform-origin: center;
+        }
+
+        /* 正在顯示的那張（.active），以及正在淡入的那張（-next / -prev）才播放動畫 */
+        .hero-carousel .carousel-item.active .hero-media,
+        .hero-carousel .carousel-item-next .hero-media,
+        .hero-carousel .carousel-item-prev .hero-media {
+            animation: kenburns 7s ease-out forwards;
+        }
+
+        @keyframes kenburns {
+            from {
+                transform: scale(1);
+            }
+
+            to {
+                transform: scale(1.12);
+            }
+        }
+
+        /* ----- 效果 3：換張時文字依序往上浮入 ----- */
+        /* > *：carousel-caption 底下的每一個直接子元素（小標、大標題、說明、按鈕） */
+        .hero-carousel .carousel-item.active .carousel-caption > * {
+            animation: captionIn .8s ease both;
+        }
+
+        /* 每個元素晚一點出現，產生層次 */
+        .hero-carousel .carousel-item.active .carousel-caption > :nth-child(1) {
+            animation-delay: .1s;
+        }
+
+        .hero-carousel .carousel-item.active .carousel-caption > :nth-child(2) {
+            animation-delay: .3s;
+        }
+
+        .hero-carousel .carousel-item.active .carousel-caption > :nth-child(3) {
+            animation-delay: .5s;
+        }
+
+        .hero-carousel .carousel-item.active .carousel-caption > :nth-child(4) {
+            animation-delay: .7s;
+        }
+
+        @keyframes captionIn {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+
+            to {
+                opacity: 1;
+                transform: none;
+            }
+        }
+
+        /* 使用者在系統裡開啟「減少動態效果」時，關掉這兩種動畫 */
+        @media (prefers-reduced-motion: reduce) {
+
+            .hero-carousel .carousel-item .hero-media,
+            .hero-carousel .carousel-item .carousel-caption > * {
+                animation: none !important;
+            }
+        }
+
         /* 英文小標的字距（輪播和酒款分類共用） */
         .eyebrow {
             letter-spacing: .3em;
@@ -214,8 +291,12 @@
 
             <!-- 第 1 張：威士忌（一開始要顯示的那張加上 active） -->
             <div class="carousel-item active" data-bs-interval="5000">
-                <img src="https://images.unsplash.com/photo-1470337458703-46ad1756a187?w=1920&q=80&auto=format&fit=crop"
-                    alt="調酒師將威士忌倒入冰球杯">
+                <!-- .hero-media：包住圖片的外框，負責 Ken Burns 放大（效果 4）
+                     <img class="ukiyo"：圖片本身交給 Ukiyo.js 做捲動視差（效果 1） -->
+                <div class="hero-media position-absolute top-0 start-0 w-100 h-100 overflow-hidden">
+                    <img src="https://images.unsplash.com/photo-1470337458703-46ad1756a187?w=1920&q=80&auto=format&fit=crop"
+                        class="ukiyo position-absolute top-0 start-0" alt="調酒師將威士忌倒入冰球杯" data-u-scale="1.3" data-u-speed="1.5">
+                </div>
                 <!-- top-0 + d-flex + justify-content-center：讓文字在畫面中間垂直置中 -->
                 <div class="carousel-caption top-0 d-flex flex-column justify-content-center">
                     <p class="eyebrow text-warning small mb-2">SINGLE MALT WHISKY</p>
@@ -229,8 +310,10 @@
 
             <!-- 第 2 張：調酒 -->
             <div class="carousel-item" data-bs-interval="5000">
-                <img src="https://images.unsplash.com/photo-1514362545857-3bc16c4c7d1b?w=1920&q=80&auto=format&fit=crop"
-                    alt="點綴迷迭香的雞尾酒">
+                <div class="hero-media position-absolute top-0 start-0 w-100 h-100 overflow-hidden">
+                    <img src="https://images.unsplash.com/photo-1514362545857-3bc16c4c7d1b?w=1920&q=80&auto=format&fit=crop"
+                        class="ukiyo position-absolute top-0 start-0" alt="點綴迷迭香的雞尾酒" data-u-scale="1.3" data-u-speed="1.5">
+                </div>
                 <div class="carousel-caption top-0 d-flex flex-column justify-content-center">
                     <p class="eyebrow text-warning small mb-2">COCKTAIL RECIPES</p>
                     <h2 class="display-3 fw-bold">在家調出酒吧級雞尾酒</h2>
@@ -243,8 +326,10 @@
 
             <!-- 第 3 張：品飲活動 -->
             <div class="carousel-item" data-bs-interval="5000">
-                <img src="https://images.unsplash.com/photo-1574096079513-d8259312b785?w=1920&q=80&auto=format&fit=crop"
-                    alt="擺滿酒瓶的復古酒吧吧台">
+                <div class="hero-media position-absolute top-0 start-0 w-100 h-100 overflow-hidden">
+                    <img src="https://images.unsplash.com/photo-1574096079513-d8259312b785?w=1920&q=80&auto=format&fit=crop"
+                        class="ukiyo position-absolute top-0 start-0" alt="擺滿酒瓶的復古酒吧吧台" data-u-scale="1.3" data-u-speed="1.5">
+                </div>
                 <div class="carousel-caption top-0 d-flex flex-column justify-content-center">
                     <p class="eyebrow text-warning small mb-2">TASTING EVENTS</p>
                     <h2 class="display-3 fw-bold">每月品酒會，開放報名</h2>
@@ -1052,21 +1137,26 @@
     <!-- Ukiyo.js 視差套件（從 CDN 載入，需要連上網路） -->
     <script src="https://cdn.jsdelivr.net/npm/ukiyojs@4.1.2/dist/ukiyo.min.js"></script>
     <script>
-        // 找出所有 class="ukiyo" 的元素，套用視差效果
-        // 個別圖片寫在 data-u-* 的設定會優先於這裡的預設值
-        var parallax = new Ukiyo('.ukiyo', {
-            willChange: true   // 提示瀏覽器這個元素會移動，捲動起來更順
-        });
+        // 使用者在系統裡開啟「減少動態效果」時，就不啟用視差
+        var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-        // 品酒知識的手風琴展開／收合後，區塊高度會改變
-        // 監聽 Bootstrap 的 shown / hidden 事件，請 Ukiyo 重新計算圖片尺寸
-        var knowledgeAccordion = document.getElementById('knowledgeAccordion');
-        knowledgeAccordion.addEventListener('shown.bs.collapse', function () {
-            parallax.reset();
-        });
-        knowledgeAccordion.addEventListener('hidden.bs.collapse', function () {
-            parallax.reset();
-        });
+        if (!reduceMotion) {
+            // 找出所有 class="ukiyo" 的元素（輪播的 3 張圖 + 品酒知識的左圖），套用視差效果
+            // 個別圖片寫在 data-u-* 的設定會優先於這裡的預設值
+            var parallax = new Ukiyo('.ukiyo', {
+                willChange: true   // 提示瀏覽器這個元素會移動，捲動起來更順
+            });
+
+            // 品酒知識的手風琴展開／收合後，區塊高度會改變
+            // 監聽 Bootstrap 的 shown / hidden 事件，請 Ukiyo 重新計算圖片尺寸
+            var knowledgeAccordion = document.getElementById('knowledgeAccordion');
+            knowledgeAccordion.addEventListener('shown.bs.collapse', function () {
+                parallax.reset();
+            });
+            knowledgeAccordion.addEventListener('hidden.bs.collapse', function () {
+                parallax.reset();
+            });
+        }
     </script>
 </body>
 

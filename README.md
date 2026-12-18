@@ -26,7 +26,7 @@
 | 區塊 | 元件 |
 |---|---|
 | 頂部 | Navbar（可收合）、Dropdown（深色）、導覽列搜尋表單 |
-| 主視覺 | Carousel 滿版輪播（淡入淡出、指示點、左右按鈕、文字垂直置中） |
+| 主視覺 | Carousel 滿版輪播（淡入淡出、指示點、左右按鈕、文字垂直置中）、Ukiyo.js 捲動視差、文字依序浮入（CSS 動畫）、Ken Burns 緩慢放大 |
 | 酒款分類 | 滿版網格（`g-0`、`row-cols-*`）、Ratio 固定比例、`stretched-link`、滑鼠移入放大效果 |
 | 本月精選酒款 | `container-fluid` 滿版、Card 商品卡、Badge 標籤、`position-absolute` 疊放、`<del>` 特價、`d-grid` 滿寬按鈕 |
 | 品酒知識 | 滿版左圖右文（`row g-0`、`col-lg-5` / `col-lg-7`）、Border 框線、Accordion 手風琴（`accordion-flush` + 自訂深色樣式）、左圖用 Ukiyo.js 做視差 |
@@ -36,9 +36,11 @@
 
 | 套件 | 用途 | 載入方式 |
 |---|---|---|
-| [Ukiyo.js](https://github.com/yitengjun/ukiyo-js) 4.1.2 | 品酒知識左圖的視差效果 | jsDelivr CDN（需要連網） |
+| [Ukiyo.js](https://github.com/yitengjun/ukiyo-js) 4.1.2 | 輪播圖與品酒知識左圖的捲動視差 | jsDelivr CDN（需要連網） |
 
 ## 注意事項
+
+- 動畫與視差都會在系統開啟「減少動態效果」（`prefers-reduced-motion`）時自動關閉。
 
 - 本機使用的是 **Bootstrap 5.1.1**。查官方文件時請切換到 5.1 版本，5.2 之後才有的 class（例如 `text-bg-*`、`text-body-secondary`）在這裡不會有效果。
 - 每個 HTML 檔都保留了一段被註解掉的 CDN 連結（5.3.9 版），想改用 CDN 時再取消註解。
