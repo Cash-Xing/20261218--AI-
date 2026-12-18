@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>2.navs and tabs</title>
+    <!-- <link rel='stylesheet' href='https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.9/css/bootstrap.css'
+        integrity='sha512-1+J8AvOPiI4r+2bvp2gL8SvHV+EyV7W7vhg0Bk2aZPznCbfERcymJwauN8p8hYE6CDn0pSI7I5K+rjNkwmop7A=='
+        crossorigin='anonymous' /> -->
+    <link rel="stylesheet" href="./bootstrap.css">
+</head>
+
+<body>
+    <div class="container">
+        <h1>導覽與頁籤</h1>
+        <p>導覽是彈性盒，可以使用 justify-content 屬性來控制對齊方式</p>
+        <div class="row">
+            <div class="col">
+                <ul class="nav bg-success">
+                    <li class="nav-item">
+                        <a class="nav-link active text-white" aria-current="page" href="#">Active</a>
+                    </li>
+                    <li class="nav-item ">
+                        <a class="nav-link text-white" href="#">Link</a>
+                    </li>
+                    <li class="nav-item ">
+                        <a class="nav-link text-white" href="#">Link</a>
+                    </li>
+                    <li class="nav-item ">
+                        <a class="nav-link disabled text-white">Disabled</a>
+                    </li>
+                </ul>
+            </div>
+            <div class="col bg-info">
+                <nav class="nav justify-content-center">
+                    <a class="nav-link active" href="#">Active</a>
+                    <a class="nav-link" href="#">Link</a>
+                    <a class="nav-link" href="#">Link</a>
+                    <a class="nav-link disabled">Disabled</a>
+                </nav>
+            </div>
+        </div>
+
+    </div>
+
+    <script src="./bootstrap.bundle.min.js"></script>
+    <!-- <script src='https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.9/js/bootstrap.esm.js'
+        integrity='sha512-MA35OUoqeyGjLnBt+VV+G09wIjX2XOZouKONsamE4RpX5vN3wQC5mGdubNRpYKdAgBgjEDpjIN7M/JlClYv03g=='
+        crossorigin='anonymous'></script> -->
+</body>
+
+</html>
