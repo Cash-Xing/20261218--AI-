@@ -201,6 +201,40 @@
             transform: translateY(-4px);
             box-shadow: 0 1rem 2rem rgba(0, 0, 0, .12) !important;
         }
+
+        /* ----- 頁尾：門市清單（深色版 List group） ----- */
+        .store-list .list-group-item {
+            background-color: transparent;
+            color: rgba(255, 255, 255, .6);
+            border-color: rgba(255, 255, 255, .15);
+        }
+
+        .store-list .list-group-item:hover {
+            background-color: rgba(255, 255, 255, .05);
+            color: #fff;
+        }
+
+        /* 目前選中的門市：琥珀色邊框與標題 */
+        .store-list .list-group-item.active {
+            background-color: rgba(255, 193, 7, .12);
+            border-color: var(--bs-warning);
+            color: #fff;
+        }
+
+        .store-list .list-group-item.active strong {
+            color: var(--bs-warning);
+        }
+
+        /* 地圖高度：手機 280px、電腦 340px */
+        .store-map {
+            height: 280px;
+        }
+
+        @media (min-width: 992px) {
+            .store-map {
+                height: 340px;
+            }
+        }
     </style>
 </head>
 
@@ -1139,27 +1173,14 @@
         </div>
 
         <div class="container-fluid px-3 px-lg-5 pt-5 pb-4">
-            <!-- 手機：每區佔滿一列；平板（md）：兩欄；電腦（lg）：品牌 4 + 連結 2 + 連結 2 + 門市 4 = 12 -->
+            <!-- 第一列：手機每區佔滿一列；平板（md）：兩欄；電腦（lg）：品牌 4 + 連結 2 + 連結 2 + 電子報 4 = 12 -->
             <div class="row g-4">
 
-                <!-- 品牌與電子報 -->
+                <!-- 品牌 -->
                 <div class="col-md-6 col-lg-4">
                     <a class="d-inline-block fs-4 fw-bold text-warning text-decoration-none mb-2" href="#">🥃 橡木桶洋酒館</a>
                     <p class="small">嚴選世界各地的烈酒與精釀，<br>陪你慢慢認識每一杯酒背後的故事。</p>
-
-                    <h3 class="h6 text-white mt-4">訂閱電子報</h3>
-                    <p class="small mb-2">每月收到新品上架、品飲活動與會員優惠。</p>
-                    <form>
-                        <!-- Input group：輸入框和按鈕黏在一起 -->
-                        <div class="input-group mb-2">
-                            <input type="email" class="form-control" placeholder="輸入你的 Email" aria-label="Email">
-                            <button class="btn btn-warning" type="button">訂閱</button>
-                        </div>
-                        <div class="form-check small">
-                            <input class="form-check-input" type="checkbox" id="footerAge">
-                            <label class="form-check-label" for="footerAge">我已年滿 18 歲</label>
-                        </div>
-                    </form>
+                    <p class="small mb-0">🕘 門市營業時間：每日 12:00–22:00</p>
                 </div>
 
                 <!-- 快速連結：連到頁面上各區塊 -->
@@ -1184,29 +1205,92 @@
                     </ul>
                 </div>
 
-                <!-- 門市據點：導覽列的「門市據點」會連到這裡 -->
-                <div class="col-md-6 col-lg-4" id="stores">
-                    <h3 class="h6 text-white mb-3">門市據點</h3>
-                    <ul class="list-unstyled small">
-                        <li class="mb-3">
-                            <strong class="text-white">台北信義門市</strong><br>
-                            📍 台北市信義區橡木路 1 號<br>
-                            📞 (02) 1234-5678
-                        </li>
-                        <li class="mb-3">
-                            <strong class="text-white">台中勤美門市</strong><br>
-                            📍 台中市西區麥芽街 12 號<br>
-                            📞 (04) 1234-5678
-                        </li>
-                        <li class="mb-3">
-                            <strong class="text-white">高雄駁二門市</strong><br>
-                            📍 高雄市鹽埕區酒桶路 8 號<br>
-                            📞 (07) 1234-5678
-                        </li>
-                    </ul>
-                    <p class="small mb-0">🕘 營業時間：每日 12:00–22:00</p>
+                <!-- 電子報 -->
+                <div class="col-md-12 col-lg-4">
+                    <h3 class="h6 text-white mb-3">訂閱電子報</h3>
+                    <p class="small mb-2">每月收到新品上架、品飲活動與會員優惠。</p>
+                    <form>
+                        <!-- Input group：輸入框和按鈕黏在一起 -->
+                        <div class="input-group mb-2">
+                            <input type="email" class="form-control" placeholder="輸入你的 Email" aria-label="Email">
+                            <button class="btn btn-warning" type="button">訂閱</button>
+                        </div>
+                        <div class="form-check small">
+                            <input class="form-check-input" type="checkbox" id="footerAge">
+                            <label class="form-check-label" for="footerAge">我已年滿 18 歲</label>
+                        </div>
+                    </form>
                 </div>
 
+            </div>
+
+            <!-- ===== 第二列：門市據點 + 地圖（導覽列的「門市據點」會連到這裡） =====
+                 左邊的門市清單是「頁籤按鈕」，點哪一間，右邊就切換成那一間的地圖
+                 用的是 List group 的頁籤功能：data-bs-toggle="list" + data-bs-target 指向地圖區塊的 id -->
+            <div class="border-top border-secondary mt-4 pt-4" id="stores">
+                <h3 class="h6 text-white mb-3">門市據點</h3>
+                <div class="row g-4">
+
+                    <!-- 左：門市清單（頁籤按鈕） -->
+                    <div class="col-lg-4">
+                        <div class="list-group store-list" id="storeTabs" role="tablist">
+                            <button type="button" class="list-group-item list-group-item-action active" id="tab-taipei"
+                                data-bs-toggle="list" data-bs-target="#map-taipei" role="tab"
+                                aria-controls="map-taipei" aria-selected="true">
+                                <strong class="d-block mb-1">台北信義門市</strong>
+                                <small>📍 台北市信義區橡木路 1 號<br>📞 (02) 1234-5678</small>
+                            </button>
+                            <button type="button" class="list-group-item list-group-item-action" id="tab-taichung"
+                                data-bs-toggle="list" data-bs-target="#map-taichung" role="tab"
+                                aria-controls="map-taichung" aria-selected="false">
+                                <strong class="d-block mb-1">台中勤美門市</strong>
+                                <small>📍 台中市西區麥芽街 12 號<br>📞 (04) 1234-5678</small>
+                            </button>
+                            <button type="button" class="list-group-item list-group-item-action" id="tab-kaohsiung"
+                                data-bs-toggle="list" data-bs-target="#map-kaohsiung" role="tab"
+                                aria-controls="map-kaohsiung" aria-selected="false">
+                                <strong class="d-block mb-1">高雄駁二門市</strong>
+                                <small>📍 高雄市鹽埕區酒桶路 8 號<br>📞 (07) 1234-5678</small>
+                            </button>
+                        </div>
+                        <p class="small mt-3 mb-0">＊ 門市為練習用的虛構店家，地圖標示的是所在商圈的大概位置。</p>
+                    </div>
+
+                    <!-- 右：地圖（Google 地圖嵌入，不需要 API 金鑰）
+                         loading="lazy"：還沒切換到的地圖先不載入，讓頁面開得比較快 -->
+                    <div class="col-lg-8">
+                        <div class="tab-content">
+                            <div class="tab-pane fade show active" id="map-taipei" role="tabpanel" aria-labelledby="tab-taipei">
+                                <div class="store-map rounded overflow-hidden">
+                                    <iframe src="https://www.google.com/maps?q=25.0340,121.5645&z=16&hl=zh-TW&output=embed"
+                                        class="w-100 h-100 border-0" loading="lazy" title="台北信義門市地圖"
+                                        allowfullscreen></iframe>
+                                </div>
+                                <a href="https://www.google.com/maps/search/?api=1&query=25.0340,121.5645" target="_blank"
+                                    rel="noopener" class="btn btn-outline-light btn-sm mt-2">在 Google 地圖開啟 ↗</a>
+                            </div>
+                            <div class="tab-pane fade" id="map-taichung" role="tabpanel" aria-labelledby="tab-taichung">
+                                <div class="store-map rounded overflow-hidden">
+                                    <iframe src="https://www.google.com/maps?q=24.1510,120.6634&z=16&hl=zh-TW&output=embed"
+                                        class="w-100 h-100 border-0" loading="lazy" title="台中勤美門市地圖"
+                                        allowfullscreen></iframe>
+                                </div>
+                                <a href="https://www.google.com/maps/search/?api=1&query=24.1510,120.6634" target="_blank"
+                                    rel="noopener" class="btn btn-outline-light btn-sm mt-2">在 Google 地圖開啟 ↗</a>
+                            </div>
+                            <div class="tab-pane fade" id="map-kaohsiung" role="tabpanel" aria-labelledby="tab-kaohsiung">
+                                <div class="store-map rounded overflow-hidden">
+                                    <iframe src="https://www.google.com/maps?q=22.6200,120.2817&z=16&hl=zh-TW&output=embed"
+                                        class="w-100 h-100 border-0" loading="lazy" title="高雄駁二門市地圖"
+                                        allowfullscreen></iframe>
+                                </div>
+                                <a href="https://www.google.com/maps/search/?api=1&query=22.6200,120.2817" target="_blank"
+                                    rel="noopener" class="btn btn-outline-light btn-sm mt-2">在 Google 地圖開啟 ↗</a>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
             </div>
 
             <!-- 底部列：版權、社群連結、回到頂端

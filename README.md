@@ -18,6 +18,8 @@
 直接用瀏覽器打開 `.html` 檔即可，不需要安裝任何套件。
 
 > 範例圖片來自 [Unsplash](https://unsplash.com) 與 [picsum.photos](https://picsum.photos)，需要連上網路才會顯示。
+>
+> 頁尾的門市地圖使用 Google 地圖嵌入，同樣需要連網。
 
 ## index.html 目前進度
 
@@ -31,7 +33,7 @@
 | 本月精選酒款 | `container-fluid` 滿版、Card 商品卡、Badge 標籤、`position-absolute` 疊放、`<del>` 特價、`d-grid` 滿寬按鈕 |
 | 品酒知識 | 滿版左圖右文（`row g-0`、`col-lg-5` / `col-lg-7`）、Border 框線、Accordion 手風琴（`accordion-flush` + 自訂深色樣式）、左圖用 Ukiyo.js 做視差 |
 | 品飲活動 | 卡片內再分欄（日期＋內容）、`list-inline`、Progress 名額、`mt-auto` 推到底部、`disabled` 按鈕、Alert 報名須知 |
-| 頁尾 | `<footer>` 滿版、飲酒警語橫幅、多欄網格（`col-md-*` / `col-lg-*`）、`list-unstyled`、`link-light`、Input group 電子報、`flex-column flex-md-row` 底部列 |
+| 頁尾 | `<footer>` 滿版、飲酒警語橫幅、多欄網格（`col-md-*` / `col-lg-*`）、`list-unstyled`、`link-light`、Input group 電子報、門市據點 List group 頁籤切換 Google 地圖（iframe）、`flex-column flex-md-row` 底部列 |
 
 ## 使用的外部套件
 
