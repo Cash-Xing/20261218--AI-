@@ -32,7 +32,7 @@
 | 主視覺 | Carousel 滿版輪播（淡入淡出、指示點、左右按鈕、文字垂直置中）、Ukiyo.js 捲動視差、文字依序浮入（CSS 動畫）、Ken Burns 緩慢放大 |
 | 酒款分類 | 滿版網格（`g-0`、`row-cols-*`）、Ratio 固定比例、`stretched-link`、滑鼠移入放大效果；點圖片打開 Offcanvas 側邊面板，顯示維基百科的酒款介紹 |
 | 本月精選酒款 | `container-fluid` 滿版、Card 商品卡、Badge 標籤、`position-absolute` 疊放、`<del>` 特價、`d-grid` 滿寬按鈕、產地國旗（flagcdn 圖片）、`btn-check` 切換幣別（ExchangeRate-API 即時匯率、`Intl.NumberFormat` 格式化） |
-| 調酒配方 | 串接 TheCocktailDB API：`fetch` + `async/await` 取得資料、樣板字串產生 Card、`stretched-link` 整張卡片可點、共用一個 Modal（`show.bs.modal` + `relatedTarget` 填入內容）、Nav pills 切換中英文做法、Web Speech API 朗讀做法、TheMealDB 依基酒推薦 3 道下酒菜、Spinner 載入中、Alert 找不到與連線失敗、`IntersectionObserver` 捲動到附近才載入 |
+| 調酒配方 | 串接 TheCocktailDB API：`fetch` + `async/await` 取得資料、樣板字串產生 Card、`stretched-link` 整張卡片可點、共用一個 Modal（`show.bs.modal` + `relatedTarget` 填入內容）、Nav pills 切換中英文做法、Web Speech API 朗讀做法、TheMealDB 依基酒推薦 3 道下酒菜、「隨機一杯」分割下拉按鈕（任一杯／經典／無酒精／Shot）、搖酒動畫與卡片翻轉進場（CSS `@keyframes`）、「我的收藏」愛心＋數字徽章＋Offcanvas 清單（`localStorage`）、「最近看過」圓形頭像＋Tooltip、「今日一杯」深色橫向大卡片（依日期挑酒、斜貼緞帶、載入中用 Placeholder 骨架）、Spinner 載入中、Alert 找不到與連線失敗、`IntersectionObserver` 捲動到附近才載入 |
 | 今晚適合喝什麼 | 串接 Open-Meteo 天氣 API：`btn-check` 單選按鈕切換門市、查今晚 21:00 的氣溫與降雨機率，依體感溫度推薦 3 杯調酒；用同一次查詢的日落時間做 Happy Hour 倒數（`setInterval` 每秒更新），Notification API 在 Happy Hour 開始時跳出通知 |
 | 品酒知識 | 滿版左圖右文（`row g-0`、`col-lg-5` / `col-lg-7`）、Border 框線、Accordion 手風琴（`accordion-flush` + 自訂深色樣式）、左圖用 Ukiyo.js 做視差 |
 | 品飲活動 | 卡片內再分欄（日期＋內容）、`list-inline`、Progress 名額、`mt-auto` 推到底部、`disabled` 按鈕、Alert 報名須知；依台灣國定假日資料自動加上「連假」標籤；分享 Modal 顯示 QR code、Clipboard API 複製連結、Web Share API 分享；「立即報名」打開報名表單 Modal：Bootstrap 表單驗證（`novalidate` + `was-validated`、`invalid-feedback`、`pattern`）、送出時按鈕顯示 Spinner、用 JSONPlaceholder 模擬送出、成功後顯示 Toast |
@@ -80,6 +80,8 @@
 - 外幣價格只是參考，匯率每天更新一次；Happy Hour 9 折是虛構的活動。
 - 營業狀態、國定假日都以台灣時間（`Asia/Taipei`）判斷，不受電腦時區影響。
 - 報名表和電子報是練習用的：資料會送到 JSONPlaceholder 測試伺服器，它只回傳假的編號，不會儲存也不會寄信。不要填真實的個人資料。
+- 「我的收藏」和「最近看過」存在瀏覽器的 `localStorage`，換一台電腦或清除瀏覽資料就會消失。
+- 「今日一杯」從 TheCocktailDB 的經典雞尾酒分類依日期挑選，同一天看到的都是同一杯，台灣時間午夜換下一杯。
 - Happy Hour 通知只在網頁開著的時候有效；瀏覽器封鎖通知時，要從網址列左邊的圖示重新允許。
 - 朗讀做法使用作業系統的語音，Windows 內建台灣中文語音；沒有中文語音的裝置會改用其他聲音或唸不出來。
 - Overpass 和 Nominatim 都是免費公用伺服器，有時候比較慢或暫時連不上，頁面會顯示「再試一次」。

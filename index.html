@@ -282,6 +282,91 @@
             object-fit: cover;
         }
 
+        /* ----- 調酒卡片上的收藏愛心：要蓋在 stretched-link（z-index 1）上面才點得到 ----- */
+        .fav-btn {
+            z-index: 2;
+        }
+
+        /* ----- 今日一杯：深色橫向大卡片 ----- */
+        .today-media {
+            min-height: 280px;   /* 手機上圖片在上方，給一個固定高度 */
+        }
+
+        .today-media img {
+            object-fit: cover;
+        }
+
+        /* 左上角斜貼的「TODAY」緞帶：先放好再轉 -45 度，超出卡片的部分被 overflow-hidden 切掉 */
+        .today-ribbon {
+            position: absolute;
+            top: 22px;
+            left: -44px;
+            width: 160px;
+            padding: .35rem 0;
+            transform: rotate(-45deg);
+            background-color: rgb(var(--bs-warning-rgb));
+            color: #000;
+            text-align: center;
+            font-size: .75rem;
+            font-weight: 700;
+            letter-spacing: .2em;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, .35);
+        }
+
+        /* ----- 最近看過：圓形小頭像 ----- */
+        .recent-avatar {
+            width: 40px;
+            height: 40px;
+            padding: 0;
+            border: 2px solid rgba(var(--bs-warning-rgb), .6);
+            border-radius: 50%;
+            overflow: hidden;
+            background: none;
+            transition: transform .2s ease, border-color .2s ease;
+        }
+
+        .recent-avatar:hover,
+        .recent-avatar:focus-visible {
+            transform: translateY(-2px);
+            border-color: rgb(var(--bs-warning-rgb));
+        }
+
+        .recent-avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        /* ----- 搖酒動畫：載入隨機一杯時，杯子圖示左右搖晃 ----- */
+        @keyframes shake {
+            0%, 100% { transform: rotate(0); }
+            25% { transform: rotate(-18deg); }
+            75% { transform: rotate(18deg); }
+        }
+
+        .shaking {
+            display: inline-block;
+            animation: shake .35s ease-in-out infinite;
+        }
+
+        /* 新卡片翻轉進場：從側面（轉 90 度）翻到正面；animation-delay 由 JavaScript 依順序設定 */
+        @keyframes flip-in {
+            from { opacity: 0; transform: perspective(800px) rotateY(80deg); }
+            to { opacity: 1; transform: perspective(800px) rotateY(0); }
+        }
+
+        .flip-in {
+            animation: flip-in .55s ease-out both;
+        }
+
+        /* 系統開啟「減少動態效果」時不播放動畫 */
+        @media (prefers-reduced-motion: reduce) {
+            .shaking,
+            .flip-in {
+                animation: none;
+            }
+        }
+
         /* ----- 調酒配方 ----- */
         /* 載入中、找不到的訊息區：留一點高度，卡片出現時畫面不會跳太多 */
         #cocktailStatus:not(:empty) {
@@ -969,11 +1054,42 @@
                                 placeholder="輸入英文酒名，例如 Mojito；或下方的中文名稱" aria-label="搜尋調酒">
                             <button class="btn btn-dark" type="submit">搜尋</button>
                         </div>
-                        <button class="btn btn-warning text-nowrap" type="button" id="cocktailRandom">
-                            <i class="bi bi-shuffle me-1" aria-hidden="true"></i>隨機一杯
+                        <!-- 分割下拉按鈕（Split button）：左邊直接隨機，右邊的箭頭打開選單選類型 -->
+                        <div class="btn-group">
+                            <button class="btn btn-warning text-nowrap flex-grow-1" type="button" id="cocktailRandom">
+                                <i class="bi bi-cup-straw me-1" aria-hidden="true"></i>隨機一杯
+                            </button>
+                            <button type="button" class="btn btn-warning dropdown-toggle dropdown-toggle-split flex-grow-0"
+                                data-bs-toggle="dropdown" aria-expanded="false">
+                                <span class="visually-hidden">選擇隨機的類型</span>
+                            </button>
+                            <ul class="dropdown-menu dropdown-menu-end">
+                                <li><h6 class="dropdown-header">從哪一類隨機挑？</h6></li>
+                                <li><button class="dropdown-item" type="button" data-random="">
+                                    <i class="bi bi-shuffle me-2" aria-hidden="true"></i>任一杯</button></li>
+                                <li><button class="dropdown-item" type="button" data-random="c=Cocktail">
+                                    <i class="bi bi-star me-2" aria-hidden="true"></i>經典雞尾酒</button></li>
+                                <li><button class="dropdown-item" type="button" data-random="a=Non_Alcoholic">
+                                    <i class="bi bi-car-front me-2" aria-hidden="true"></i>無酒精（開車也能喝）</button></li>
+                                <li><button class="dropdown-item" type="button" data-random="c=Shot">
+                                    <i class="bi bi-lightning-charge me-2" aria-hidden="true"></i>一口飲 Shot</button></li>
+                            </ul>
+                        </div>
+                        <!-- 我的收藏：右上角的數字徽章用 position-absolute + translate-middle 貼在按鈕角落 -->
+                        <button type="button" class="btn btn-outline-dark text-nowrap position-relative" data-bs-toggle="offcanvas"
+                            data-bs-target="#favOffcanvas" aria-controls="favOffcanvas">
+                            <i class="bi bi-heart me-1" aria-hidden="true"></i>我的收藏
+                            <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger d-none" id="favCount">
+                                0<span class="visually-hidden">杯收藏</span></span>
                         </button>
                     </form>
                     <!-- 熱門關鍵字：按鈕上的 data-query 是要送給 API 的英文名稱 -->
+                    <!-- 最近看過：由 JavaScript 產生圓形小頭像，沒有紀錄時整列隱藏 -->
+                    <div class="d-flex flex-wrap align-items-center gap-2 mb-2 d-none" id="recentRow">
+                        <span class="small text-muted"><i class="bi bi-clock-history me-1" aria-hidden="true"></i>最近看過：</span>
+                        <div class="d-flex flex-wrap gap-2" id="recentList"></div>
+                        <button type="button" class="btn btn-link btn-sm text-muted p-0 ms-1" id="recentClear">清除</button>
+                    </div>
                     <div class="d-flex flex-wrap align-items-center gap-2" id="cocktailQuick">
                         <span class="small text-muted"><i class="bi bi-fire me-1" aria-hidden="true"></i>熱門：</span>
                         <button type="button" class="btn btn-outline-dark btn-sm rounded-pill" data-query="Mojito">莫希托</button>
@@ -1029,6 +1145,9 @@
                         <i class="bi bi-bell me-1" aria-hidden="true"></i>開始時提醒我</button>
                 </div>
             </div>
+
+            <!-- 今日一杯：依日期每天換一杯，由 JavaScript 產生 -->
+            <div id="todayDrink" class="mb-4"></div>
 
             <!-- 狀態訊息（載入中、共幾款、找不到、連線失敗）
                  aria-live="polite"：內容改變時，螢幕閱讀器會唸出來 -->
@@ -1755,11 +1874,24 @@
             <div class="modal-content">
                 <div class="modal-header">
                     <h2 class="modal-title h5 fw-bold" id="cocktailModalTitle">調酒配方</h2>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="關閉"></button>
+                    <!-- 收藏按鈕：ms-auto 推到右邊；關閉按鈕改成 ms-2，兩個按鈕才會靠在一起 -->
+                    <button type="button" class="btn btn-outline-danger btn-sm ms-auto text-nowrap" id="modalFav" data-fav-id="" data-fav-label>
+                        <i class="bi bi-heart" aria-hidden="true"></i></button>
+                    <button type="button" class="btn-close ms-2" data-bs-dismiss="modal" aria-label="關閉"></button>
                 </div>
                 <div class="modal-body" id="cocktailModalBody"></div>
             </div>
         </div>
+    </div>
+
+    <!-- ========== 我的收藏（Offcanvas） ==========
+         收藏存在 localStorage，關掉瀏覽器再打開還在；打開面板時（show.bs.offcanvas）重新產生清單 -->
+    <div class="offcanvas offcanvas-end" tabindex="-1" id="favOffcanvas" aria-labelledby="favTitle">
+        <div class="offcanvas-header border-bottom">
+            <h2 class="offcanvas-title h5 fw-bold" id="favTitle"><i class="bi bi-heart-fill text-danger me-2" aria-hidden="true"></i>我的收藏</h2>
+            <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="關閉"></button>
+        </div>
+        <div class="offcanvas-body" id="favBody"></div>
     </div>
 
     <!-- ========== 酒款百科（Offcanvas，串接 Wikipedia REST API） ==========
@@ -2125,7 +2257,8 @@
         var cocktailCache = {};
 
         // 產生一張卡片的 HTML（反引號 ` ` 是「樣板字串」，可以跨行，並用 ${ } 放入變數）
-        function cocktailCardHtml(drink) {
+        // index：第幾張卡片（map() 會自動傳進來），用來讓卡片一張接一張翻轉進場
+        function cocktailCardHtml(drink, index) {
             cocktailCache[drink.idDrink] = drink;
             var zhName = COCKTAIL_NAMES_ZH[drink.strDrink.toLowerCase()];
             var category = toChinese(CATEGORY_ZH, drink.strCategory) || drink.strCategory;
@@ -2135,11 +2268,17 @@
 
             // 沿用「本月精選酒款」的 product-card：滑鼠移上去卡片浮起、圖片放大
             // stretched-link：讓整張卡片都可以點；data-id 告訴 Modal 要顯示哪一杯
+            // 每張晚 60 毫秒開始翻轉，最多延遲到第 12 張，避免搜尋結果很多時後面要等太久
+            var delay = Math.min(index || 0, 12) * 60;
             return `
-                <div class="col">
+                <div class="col flip-in" style="animation-delay: ${delay}ms;">
                     <div class="card product-card h-100 border-0 shadow-sm">
-                        <div class="ratio ratio-1x1 overflow-hidden rounded-top">
-                            <img src="${escapeHtml(drink.strDrinkThumb)}/large" alt="${escapeHtml(drink.strDrink)}" loading="lazy">
+                        <div class="position-relative">
+                            <div class="ratio ratio-1x1 overflow-hidden rounded-top">
+                                <img src="${escapeHtml(drink.strDrinkThumb)}/large" alt="${escapeHtml(drink.strDrink)}" loading="lazy">
+                            </div>
+                            <!-- 收藏愛心：fav-btn 讓它蓋在 stretched-link 上面 -->
+                            ${favButtonHtml(drink.idDrink, 'btn-light btn-sm rounded-circle position-absolute top-0 end-0 m-2 fav-btn')}
                         </div>
                         <div class="card-body">
                             <small class="text-muted">${escapeHtml(category)}</small>
@@ -2258,17 +2397,66 @@
             });
         });
 
-        // 隨機一杯：載入完成後直接打開 Modal
+        // ===== 隨機一杯（分割下拉按鈕） =====
+        // 任一杯：random.php 直接隨機
+        // 指定類型：先用 filter.php 拿到那一類的清單（只有名稱和編號），自己隨機挑一個，再用 lookup.php 查完整資料
         var cocktailRandomBtn = document.getElementById('cocktailRandom');
-        cocktailRandomBtn.addEventListener('click', async function () {
+        var randomToggle = cocktailRandomBtn.nextElementSibling;   // 右邊的小箭頭
+        var randomListCache = {};
+
+        function wait(ms) {
+            return new Promise(function (resolve) { setTimeout(resolve, ms); });
+        }
+
+        async function randomCocktail(filter, label) {
+            var icon = cocktailRandomBtn.querySelector('.bi');
             cocktailRandomBtn.disabled = true;   // 載入中先停用，避免連按
+            randomToggle.disabled = true;
+            icon.classList.add('shaking');   // 搖酒動畫
             cocktailInput.value = '';
-            var drinks = await loadCocktails([COCKTAIL_API + 'random.php'], '隨機推薦');
-            cocktailRandomBtn.disabled = false;
-            if (drinks.length) {
-                // show() 可以傳入「是誰打開的」，Modal 的 event.relatedTarget 就會是這張卡片的連結
-                bootstrap.Modal.getOrCreateInstance(cocktailModalEl).show(cocktailResults.querySelector('[data-id]'));
+            lastCocktailLoad = function () { return randomCocktail(filter, label); };
+
+            try {
+                var url = COCKTAIL_API + 'random.php';
+                if (filter) {
+                    if (!randomListCache[filter]) {
+                        var data = await (await fetch(COCKTAIL_API + 'filter.php?' + filter)).json();
+                        randomListCache[filter] = data.drinks || [];
+                    }
+                    var list = randomListCache[filter];
+                    var pick = list[Math.floor(Math.random() * list.length)];
+                    url = COCKTAIL_API + 'lookup.php?i=' + pick.idDrink;
+                }
+                // 至少搖 0.7 秒，動畫才看得出來（Promise.all 等兩件事都完成）
+                var results = await Promise.all([loadCocktails([url], label), wait(700)]);
+                var drinks = results[0];
+                if (drinks.length) {
+                    // show() 可以傳入「是誰打開的」，Modal 的 event.relatedTarget 就會是這張卡片的連結
+                    bootstrap.Modal.getOrCreateInstance(cocktailModalEl).show(cocktailResults.querySelector('[data-id]'));
+                }
+            } catch (error) {
+                showCocktailMessage('danger',
+                    `<i class="bi bi-wifi-off" aria-hidden="true"></i>連不上調酒資料庫，請確認網路後再試一次。
+                     <button type="button" class="btn btn-sm btn-outline-danger ms-auto" data-retry>
+                        <i class="bi bi-arrow-clockwise me-1" aria-hidden="true"></i>再試一次</button>`);
+                lastCocktailLoad = function () { return randomCocktail(filter, label); };
+            } finally {
+                icon.classList.remove('shaking');
+                cocktailRandomBtn.disabled = false;
+                randomToggle.disabled = false;
             }
+        }
+
+        cocktailRandomBtn.addEventListener('click', function () {
+            randomCocktail('', '隨機推薦');
+        });
+
+        // 下拉選單的每個選項：data-random 是要送給 filter.php 的條件
+        document.querySelectorAll('[data-random]').forEach(function (item) {
+            item.addEventListener('click', function () {
+                var name = item.textContent.trim();
+                randomCocktail(item.dataset.random, item.dataset.random ? '隨機推薦・' + name : '隨機推薦');
+            });
         });
 
         // 「再試一次」按鈕是後來才產生的，所以把監聽加在外層（事件委派）
@@ -2282,6 +2470,11 @@
         cocktailModalEl.addEventListener('show.bs.modal', function (event) {
             var drink = cocktailCache[event.relatedTarget.dataset.id];
             var zhName = COCKTAIL_NAMES_ZH[drink.strDrink.toLowerCase()];
+
+            // 標題列的收藏按鈕改成這一杯；並記到「最近看過」
+            modalFav.dataset.favId = drink.idDrink;
+            renderFavButton(modalFav);
+            addRecent(drink);
             var ingredients = getIngredients(drink);
             var stepsZh = toSteps(drink['strInstructionsZH-HANT'], 'zh');
             var stepsEn = toSteps(drink.strInstructions, 'en');
@@ -2489,6 +2682,304 @@
                     listEl.innerHTML = '<div class="col-12"><p class="small text-muted mb-0"><i class="bi bi-wifi-off me-1" aria-hidden="true"></i>暫時查不到料理資料。</p></div>';
                 }
             }
+        }
+
+        // ===== 用編號打開調酒 Modal（今日一杯、我的收藏、最近看過共用） =====
+        // 資料不在 cocktailCache 裡（例如重新整理後的收藏），就先用 lookup.php 查一次
+        async function openCocktail(id) {
+            if (!cocktailCache[id]) {
+                try {
+                    var data = await (await fetch(COCKTAIL_API + 'lookup.php?i=' + encodeURIComponent(id))).json();
+                    cocktailCache[id] = data.drinks[0];
+                } catch (error) {
+                    showToast('連不上調酒資料庫，請稍後再試。', 'wifi-off');
+                    return;
+                }
+            }
+            var trigger = document.createElement('a');   // 假的「觸發元素」，讓 Modal 知道要顯示哪一杯
+            trigger.dataset.id = id;
+            bootstrap.Modal.getOrCreateInstance(cocktailModalEl).show(trigger);
+        }
+
+        // 所有 data-open-cocktail 的按鈕（事件委派：這些按鈕都是後來才產生的）
+        document.addEventListener('click', function (event) {
+            var btn = event.target.closest('[data-open-cocktail]');
+            if (!btn) {
+                return;
+            }
+            var tooltip = bootstrap.Tooltip.getInstance(btn);
+            if (tooltip) {
+                tooltip.hide();   // 先把提示文字收起來，不然會留在畫面上
+            }
+            var id = btn.dataset.openCocktail;
+            // 在收藏面板裡按的：等面板完全關閉（hidden.bs.offcanvas）再打開 Modal，兩個不會疊在一起
+            if (btn.closest('#favOffcanvas')) {
+                favOffcanvasEl.addEventListener('hidden.bs.offcanvas', function () { openCocktail(id); }, { once: true });
+                bootstrap.Offcanvas.getInstance(favOffcanvasEl).hide();
+            } else {
+                openCocktail(id);
+            }
+        });
+
+        // ===== 我的收藏（存在 localStorage） =====
+        // localStorage 只能存文字，所以用 JSON.stringify() 把陣列轉成文字，讀出來再用 JSON.parse() 轉回陣列
+        var FAV_KEY = 'favCocktails';
+        var favOffcanvasEl = document.getElementById('favOffcanvas');
+        var favBody = document.getElementById('favBody');
+        var favCount = document.getElementById('favCount');
+        var modalFav = document.getElementById('modalFav');
+
+        function readList(key) {
+            try {
+                return JSON.parse(localStorage.getItem(key)) || [];
+            } catch (error) {
+                return [];   // 資料壞掉就當作沒有
+            }
+        }
+
+        function isFav(id) {
+            return readList(FAV_KEY).some(function (item) { return item.id === id; });
+        }
+
+        // 收藏要存的資料：編號、英文名、中文名、照片（重新整理後不用再查 API 就能顯示清單）
+        function drinkSummary(drink) {
+            return {
+                id: drink.idDrink,
+                name: drink.strDrink,
+                zh: COCKTAIL_NAMES_ZH[drink.strDrink.toLowerCase()] || '',
+                thumb: drink.strDrinkThumb
+            };
+        }
+
+        // 卡片上的圓形愛心按鈕
+        function favButtonHtml(id, classes) {
+            var on = isFav(id);
+            return `<button type="button" class="btn ${classes}" data-fav-id="${escapeHtml(id)}" aria-pressed="${on}"
+                        aria-label="${on ? '取消收藏' : '加入收藏'}"><i class="bi bi-heart${on ? '-fill text-danger' : ''}" aria-hidden="true"></i></button>`;
+        }
+
+        // 依照目前是否收藏，更新按鈕外觀；有 data-fav-label 的按鈕會顯示文字（Modal、今日一杯）
+        function renderFavButton(el) {
+            var on = isFav(el.dataset.favId);
+            el.setAttribute('aria-pressed', on);
+            if ('favLabel' in el.dataset) {
+                el.classList.toggle('btn-danger', on);
+                el.classList.toggle('btn-outline-danger', !on);
+                el.innerHTML = `<i class="bi bi-heart${on ? '-fill' : ''} me-1" aria-hidden="true"></i>${on ? '已收藏' : '收藏'}`;
+            } else {
+                el.setAttribute('aria-label', on ? '取消收藏' : '加入收藏');
+                el.innerHTML = `<i class="bi bi-heart${on ? '-fill text-danger' : ''}" aria-hidden="true"></i>`;
+            }
+        }
+
+        function updateFavCount() {
+            var count = readList(FAV_KEY).length;
+            favCount.firstChild.textContent = count;
+            favCount.classList.toggle('d-none', count === 0);   // 沒有收藏就不顯示徽章
+        }
+
+        function toggleFav(id) {
+            var list = readList(FAV_KEY);
+            var index = list.findIndex(function (item) { return item.id === id; });
+            if (index >= 0) {
+                var removed = list.splice(index, 1)[0];
+                showToast(`已將 ${escapeHtml(removed.name)} 移出收藏`, 'heartbreak');
+            } else {
+                var drink = cocktailCache[id];
+                if (!drink) {
+                    return;
+                }
+                list.unshift(drinkSummary(drink));   // 新收藏放最前面
+                showToast(`已收藏 ${escapeHtml(drink.strDrink)}，按「我的收藏」可以再找到它`, 'heart-fill');
+            }
+            localStorage.setItem(FAV_KEY, JSON.stringify(list));
+
+            // 同一杯可能同時出現在好幾個地方（卡片、今日一杯、Modal），全部一起更新
+            document.querySelectorAll(`[data-fav-id="${id}"]`).forEach(renderFavButton);
+            updateFavCount();
+            if (favOffcanvasEl.classList.contains('show')) {
+                renderFavList();
+            }
+        }
+
+        function renderFavList() {
+            var list = readList(FAV_KEY);
+            if (list.length === 0) {
+                favBody.innerHTML = `
+                    <div class="text-center text-muted py-5">
+                        <i class="bi bi-heart fs-1 d-block mb-3" aria-hidden="true"></i>
+                        <p class="mb-1">還沒有收藏的調酒。</p>
+                        <p class="small mb-0">點調酒卡片右上角的 <i class="bi bi-heart" aria-hidden="true"></i>，就能加到這裡。</p>
+                    </div>`;
+                return;
+            }
+            favBody.innerHTML = `
+                <p class="small text-muted">共 ${list.length} 杯，存在這台電腦的瀏覽器裡。</p>
+                <ul class="list-group list-group-flush">
+                    ${list.map(function (item) {
+                        return `
+                        <li class="list-group-item d-flex align-items-center gap-3 px-0">
+                            <img src="${escapeHtml(item.thumb)}/small" alt="" width="56" height="56" class="rounded flex-shrink-0">
+                            <div class="flex-grow-1 text-truncate">
+                                <div class="fw-bold text-truncate">${escapeHtml(item.name)}</div>
+                                <small class="text-muted">${escapeHtml(item.zh)}</small>
+                            </div>
+                            <button type="button" class="btn btn-warning btn-sm text-nowrap" data-open-cocktail="${escapeHtml(item.id)}">看做法</button>
+                            <button type="button" class="btn btn-outline-secondary btn-sm" data-fav-remove="${escapeHtml(item.id)}"
+                                aria-label="把 ${escapeHtml(item.name)} 移出收藏"><i class="bi bi-x-lg" aria-hidden="true"></i></button>
+                        </li>`;
+                    }).join('')}
+                </ul>`;
+        }
+
+        // 愛心按鈕、收藏清單的「移除」按鈕（事件委派）
+        document.addEventListener('click', function (event) {
+            var heart = event.target.closest('[data-fav-id]');
+            var remove = event.target.closest('[data-fav-remove]');
+            if (heart && heart.dataset.favId) {
+                event.preventDefault();
+                toggleFav(heart.dataset.favId);
+            } else if (remove) {
+                toggleFav(remove.dataset.favRemove);
+            }
+        });
+
+        favOffcanvasEl.addEventListener('show.bs.offcanvas', renderFavList);
+        updateFavCount();
+
+        // ===== 最近看過（最多 5 杯，同樣存在 localStorage） =====
+        var RECENT_KEY = 'recentCocktails';
+        var recentRow = document.getElementById('recentRow');
+        var recentList = document.getElementById('recentList');
+
+        function addRecent(drink) {
+            var list = readList(RECENT_KEY).filter(function (item) { return item.id !== drink.idDrink; });
+            list.unshift(drinkSummary(drink));
+            localStorage.setItem(RECENT_KEY, JSON.stringify(list.slice(0, 5)));
+        }
+
+        function renderRecent() {
+            // 重新產生前，先把舊的 Tooltip 清掉（dispose），不然提示框會殘留
+            recentList.querySelectorAll('[data-bs-toggle="tooltip"]').forEach(function (el) {
+                var tooltip = bootstrap.Tooltip.getInstance(el);
+                if (tooltip) {
+                    tooltip.dispose();
+                }
+            });
+            var list = readList(RECENT_KEY);
+            recentRow.classList.toggle('d-none', list.length === 0);
+            recentList.innerHTML = list.map(function (item) {
+                var label = item.zh ? item.zh + '｜' + item.name : item.name;
+                return `<button type="button" class="recent-avatar" data-open-cocktail="${escapeHtml(item.id)}"
+                            data-bs-toggle="tooltip" title="${escapeHtml(label)}" aria-label="再看一次 ${escapeHtml(label)}">
+                            <img src="${escapeHtml(item.thumb)}/small" alt=""></button>`;
+            }).join('');
+            // Tooltip 不會自動啟用，要用 JavaScript 一個一個建立
+            recentList.querySelectorAll('[data-bs-toggle="tooltip"]').forEach(function (el) {
+                new bootstrap.Tooltip(el, { trigger: 'hover' });
+            });
+        }
+
+        // Modal 關閉後才更新「最近看過」，避免打開的瞬間頭像順序跳動
+        cocktailModalEl.addEventListener('hidden.bs.modal', renderRecent);
+
+        document.getElementById('recentClear').addEventListener('click', function () {
+            localStorage.removeItem(RECENT_KEY);
+            renderRecent();
+        });
+
+        renderRecent();
+
+        // ===== 今日一杯（每天依日期挑一杯） =====
+        // 先拿「經典雞尾酒」分類的清單，依編號排好，再用「從 1970/1/1 算起第幾天」除以清單長度取餘數
+        // 同一天每個人算出來都一樣，隔天自動換下一杯
+        var todayBox = document.getElementById('todayDrink');
+
+        // 載入中：Bootstrap 5.1 的 Placeholder（骨架畫面），先畫出大概的樣子
+        function todaySkeletonHtml() {
+            return `
+                <div class="card bg-dark text-white border-0 shadow overflow-hidden" aria-hidden="true">
+                    <div class="row g-0">
+                        <div class="col-md-5 col-xl-4 today-media placeholder-glow">
+                            <span class="placeholder bg-secondary w-100 h-100"></span>
+                        </div>
+                        <div class="col-md-7 col-xl-8">
+                            <div class="card-body p-4 p-lg-5 placeholder-glow">
+                                <span class="placeholder bg-warning col-4 mb-3"></span>
+                                <span class="placeholder placeholder-lg col-7 mb-2"></span>
+                                <span class="placeholder col-3 mb-4"></span>
+                                <span class="placeholder col-10"></span>
+                                <span class="placeholder col-8"></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>`;
+        }
+
+        function todayHtml(drink, now) {
+            var zhName = COCKTAIL_NAMES_ZH[drink.strDrink.toLowerCase()];
+            var steps = toSteps(drink['strInstructionsZH-HANT'], 'zh');
+            var isEnglish = steps.length === 0;
+            if (isEnglish) {
+                steps = toSteps(drink.strInstructions, 'en');
+            }
+            var ingredients = getIngredients(drink).slice(0, 6);
+
+            return `
+                <div class="card bg-dark text-white border-0 shadow overflow-hidden">
+                    <div class="row g-0">
+                        <!-- 左：大圖（position-absolute 填滿整個欄位）＋斜貼緞帶 -->
+                        <div class="col-md-5 col-xl-4 position-relative today-media">
+                            <img src="${escapeHtml(drink.strDrinkThumb)}/large" alt="${escapeHtml(drink.strDrink)}"
+                                class="position-absolute top-0 start-0 w-100 h-100">
+                            <span class="today-ribbon" aria-hidden="true">TODAY</span>
+                        </div>
+                        <!-- 右：文字；d-flex flex-column + mt-auto 把按鈕推到最下面 -->
+                        <div class="col-md-7 col-xl-8">
+                            <div class="card-body p-4 p-lg-5 d-flex flex-column h-100">
+                                <p class="eyebrow text-warning small fw-bold mb-2">
+                                    <i class="bi bi-calendar-event me-1" aria-hidden="true"></i>DRINK OF THE DAY・${formatYmd(now.ymd)}</p>
+                                <h3 class="display-6 fw-bold mb-1">${escapeHtml(drink.strDrink)}</h3>
+                                ${zhName ? `<p class="fs-5 text-white-50 mb-3">${escapeHtml(zhName)}</p>` : '<div class="mb-3"></div>'}
+                                <div class="d-flex flex-wrap gap-2 mb-3">
+                                    <span class="badge bg-warning text-dark">${escapeHtml(toChinese(CATEGORY_ZH, drink.strCategory) || drink.strCategory)}</span>
+                                    <span class="badge bg-secondary"><i class="bi bi-cup me-1" aria-hidden="true"></i>${escapeHtml(toChinese(GLASS_ZH, drink.strGlass) || drink.strGlass)}</span>
+                                </div>
+                                <div class="d-flex flex-wrap gap-2 mb-3">
+                                    ${ingredients.map(function (item) {
+                                        return `<span class="badge rounded-pill border border-secondary fw-normal">${escapeHtml(toChinese(INGREDIENT_ZH, item.name) || item.name)}</span>`;
+                                    }).join('')}
+                                </div>
+                                ${steps.length ? `<p class="text-white-50 mb-4" ${isEnglish ? 'lang="en"' : ''}>
+                                    <i class="bi bi-quote me-1" aria-hidden="true"></i>${escapeHtml(steps.slice(0, 2).join(isEnglish ? ' ' : ''))}${steps.length > 2 ? '…' : ''}</p>` : ''}
+                                <div class="mt-auto d-flex flex-wrap align-items-center gap-2">
+                                    <button type="button" class="btn btn-warning" data-open-cocktail="${escapeHtml(drink.idDrink)}">
+                                        <i class="bi bi-journal-text me-1" aria-hidden="true"></i>看完整做法</button>
+                                    <button type="button" class="btn btn-outline-danger" data-fav-id="${escapeHtml(drink.idDrink)}" data-fav-label></button>
+                                    <small class="text-white-50 ms-sm-auto"><i class="bi bi-arrow-repeat me-1" aria-hidden="true"></i>每天午夜換一杯</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>`;
+        }
+
+        async function loadTodayDrink() {
+            todayBox.innerHTML = todaySkeletonHtml();
+            try {
+                var list = (await (await fetch(COCKTAIL_API + 'filter.php?c=Cocktail')).json()).drinks;
+                list.sort(function (a, b) { return a.idDrink - b.idDrink; });
+                var now = taipeiNow();
+                var dayNumber = Math.floor(Date.UTC(now.year, now.month - 1, now.day) / 86400000);
+                var pick = list[dayNumber % list.length];
+                var drink = (await (await fetch(COCKTAIL_API + 'lookup.php?i=' + pick.idDrink)).json()).drinks[0];
+                cocktailCache[drink.idDrink] = drink;
+                todayBox.innerHTML = todayHtml(drink, now);
+                renderFavButton(todayBox.querySelector('[data-fav-id]'));
+            } catch (error) {
+                todayBox.innerHTML = '';   // 載入失敗就不顯示這張卡片，不影響下面的調酒清單
+            }
+            resetParallax();   // 這一區高度變了，下面的視差圖片要重新計算
         }
 
         // ===== 今晚適合喝什麼（Open-Meteo 天氣 API） =====
@@ -2703,6 +3194,7 @@
         // IntersectionObserver：瀏覽器內建，可以知道某個元素有沒有進入畫面
         function startCocktailSection() {
             loadTonight(selectedStore());
+            loadTodayDrink();
             loadClassicCocktails();
         }
 
