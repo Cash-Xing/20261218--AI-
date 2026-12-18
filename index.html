@@ -133,8 +133,9 @@
     <!-- ========== Carousel 滿版輪播圖 ==========
          放在 .container 外面，寬度才會貼齊整個螢幕
          carousel-fade：淡入淡出切換；data-bs-ride="carousel"：載入後自動播放
-         data-bs-interval：每張停留的毫秒數 -->
-    <div id="heroCarousel" class="carousel slide carousel-fade hero-carousel" data-bs-ride="carousel">
+         data-bs-interval：每張停留的毫秒數
+         data-bs-pause="false"：滑鼠移到輪播上時不要暫停（輪播是滿版的，滑鼠幾乎一直停在上面，預設會一直暫停） -->
+    <div id="heroCarousel" class="carousel slide carousel-fade hero-carousel" data-bs-ride="carousel" data-bs-pause="false">
 
         <!-- 下方的指示點：data-bs-slide-to 從 0 開始算 -->
         <div class="carousel-indicators">
