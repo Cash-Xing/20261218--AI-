@@ -1,0 +1,635 @@
+/* =====================================================================
+   自訂主題（自己設計的三套風格）
+   ---------------------------------------------------------------------
+   用法：在 <html> 加上 data-skin 屬性就會套用，例如
+         <html data-skin="vintage">   復古酒標
+         <html data-skin="noir">      香檳黑金
+         <html data-skin="neon">      霓虹酒吧
+   沒有 data-skin 時，這個檔案裡的規則都不會生效，網頁維持原本的樣子。
+
+   設計方法：
+   1. 每套主題先定義一組「調色盤變數」（--skin-*），例如背景、文字、強調色。
+   2. 再把 Bootstrap 5.1 自己的變數（--bs-*）指到這些顏色：
+      像 .bg-dark、.text-warning 這些工具類別都是讀 --bs-dark-rgb、--bs-warning-rgb，
+      所以改變數就能一次換掉整頁的顏色。
+   3. Bootstrap 5.1 有些顏色是寫死的（例如按鈕、.text-muted），
+      這些就在「共用規則」裡用 html[data-skin] 開頭的選擇器一一蓋掉。
+   4. 最後每套主題再加上自己的特色（字型、紋理、光暈、圖片濾鏡）。
+
+   字型從 Google Fonts 載入（需要連網）。
+   瀏覽器只會下載「真的有用到」的字型檔，所以沒選自訂主題時不會多下載字型。
+   ===================================================================== */
+
+@import url("https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Noto+Sans+TC:wght@300;400;700;900&family=Noto+Serif+TC:wght@400;700;900&family=Playfair+Display:ital,wght@0,700;1,400&display=swap");
+
+
+/* =====================================================================
+   一、三套主題的調色盤
+   ===================================================================== */
+
+/* ----- 復古酒標 Vintage Label：泛黃紙張 + 墨綠 + 黃銅 + 酒紅 ----- */
+html[data-skin="vintage"] {
+    --skin-bg: #efe4cc;                       /* 頁面底色：泛黃紙張 */
+    --skin-surface: #f8f1e1;                  /* 卡片底色 */
+    --skin-ink: #2a1f16;                      /* 主要文字：深棕墨色 */
+    --skin-muted: #76654f;                    /* 次要文字 */
+    --skin-line: rgba(42, 31, 22, .25);       /* 淺色區的框線 */
+    --skin-on-dark: #efe4cc;                  /* 深色區的文字 */
+    --skin-on-dark-muted: rgba(239, 228, 204, .65);
+    --skin-line-dark: rgba(239, 228, 204, .22);
+    --skin-accent: #c09443;                   /* 強調色：黃銅 */
+    --skin-accent-rgb: 192, 148, 67;
+    --skin-accent-on-light: #8a5f1c;          /* 強調色放在淺色底上時改深一點，才看得清楚 */
+    --skin-on-accent: #1f1a12;                /* 強調色底上的文字 */
+    --skin-accent-2: #8c2433;                 /* 第二強調色：酒紅 */
+    --skin-on-accent-2: #f8f1e1;
+    --skin-font-body: "Noto Serif TC", serif;
+    --skin-font-display: "Playfair Display", "Noto Serif TC", serif;   /* 英文用 Playfair，中文自動改用思源宋體 */
+    --skin-font-eyebrow: "Playfair Display", serif;
+    --skin-radius: 0;                         /* 方角，像印刷的酒標 */
+    --skin-btn-radius: 0;
+
+    /* 對應到 Bootstrap 的變數（-rgb 結尾的要寫成「紅, 綠, 藍」三個數字） */
+    --bs-body-bg: var(--skin-bg);
+    --bs-body-color: var(--skin-ink);
+    --bs-body-font-family: var(--skin-font-body);
+    --bs-warning: var(--skin-accent);
+    --bs-warning-rgb: var(--skin-accent-rgb);
+    --bs-dark-rgb: 31, 53, 41;                /* 深色區塊：墨綠 */
+    --bs-black-rgb: 21, 36, 27;               /* 頁尾：更深的墨綠 */
+    --bs-light-rgb: 239, 228, 204;            /* 淺色區塊：紙張色 */
+    --bs-danger-rgb: 140, 36, 51;             /* 酒紅 */
+    --bs-success-rgb: 61, 107, 79;            /* 苔綠 */
+    --bs-info-rgb: 120, 150, 155;             /* 灰藍 */
+    --bs-secondary-rgb: 118, 101, 79;
+    --bs-primary-rgb: 47, 74, 99;             /* 藏青 */
+}
+
+/* ----- 香檳黑金 Champagne Noir：近黑 + 香檳金，細線條、大量留白 ----- */
+html[data-skin="noir"] {
+    --skin-bg: #0f0e0c;
+    --skin-surface: #171512;
+    --skin-ink: #ece4d6;
+    --skin-muted: #8e8577;
+    --skin-line: rgba(201, 169, 110, .2);
+    --skin-on-dark: #ece4d6;
+    --skin-on-dark-muted: rgba(236, 228, 214, .55);
+    --skin-line-dark: rgba(201, 169, 110, .2);
+    --skin-accent: #c9a96e;                   /* 香檳金 */
+    --skin-accent-rgb: 201, 169, 110;
+    --skin-accent-on-light: #c9a96e;          /* 這套沒有淺色區，維持原色 */
+    --skin-on-accent: #0f0e0c;
+    --skin-accent-2: #a8574a;                 /* 陶土紅 */
+    --skin-on-accent-2: #ece4d6;
+    --skin-font-body: "Noto Sans TC", sans-serif;
+    --skin-font-display: "Cormorant Garamond", "Noto Serif TC", serif;
+    --skin-font-eyebrow: "Noto Sans TC", sans-serif;
+    --skin-radius: 0;
+    --skin-btn-radius: 0;
+
+    --bs-body-bg: var(--skin-bg);
+    --bs-body-color: var(--skin-ink);
+    --bs-body-font-family: var(--skin-font-body);
+    --bs-body-font-weight: 300;               /* 內文用細字，看起來比較精緻 */
+    --bs-warning: var(--skin-accent);
+    --bs-warning-rgb: var(--skin-accent-rgb);
+    --bs-dark-rgb: 11, 10, 9;
+    --bs-black-rgb: 6, 5, 5;
+    --bs-light-rgb: 15, 14, 12;               /* 原本的淺色區也變成黑色 */
+    --bs-danger-rgb: 168, 87, 74;
+    --bs-success-rgb: 111, 138, 104;
+    --bs-info-rgb: 143, 163, 168;
+    --bs-secondary-rgb: 94, 87, 77;
+    --bs-primary-rgb: 107, 127, 153;
+}
+
+/* ----- 霓虹酒吧 Neon Speakeasy：深紫黑 + 霓虹粉 + 霓虹藍，加上發光效果 ----- */
+html[data-skin="neon"] {
+    --skin-bg: #120a1d;
+    --skin-surface: #1c1230;
+    --skin-ink: #f4ecff;
+    --skin-muted: #a594c7;
+    --skin-line: rgba(255, 46, 136, .25);
+    --skin-on-dark: #f4ecff;
+    --skin-on-dark-muted: rgba(244, 236, 255, .6);
+    --skin-line-dark: rgba(38, 231, 240, .25);
+    --skin-accent: #ff2e88;                   /* 霓虹粉 */
+    --skin-accent-rgb: 255, 46, 136;
+    --skin-accent-on-light: #ff2e88;
+    --skin-on-accent: #16081f;
+    --skin-accent-2: #26e7f0;                 /* 霓虹藍 */
+    --skin-on-accent-2: #0b0414;
+    --skin-font-body: "Noto Sans TC", sans-serif;
+    --skin-font-display: "Bebas Neue", "Noto Sans TC", sans-serif;
+    --skin-font-eyebrow: "Bebas Neue", sans-serif;
+    --skin-radius: .75rem;
+    --skin-btn-radius: 50rem;                 /* 膠囊形按鈕 */
+
+    --bs-body-bg: var(--skin-bg);
+    --bs-body-color: var(--skin-ink);
+    --bs-body-font-family: var(--skin-font-body);
+    --bs-warning: var(--skin-accent);
+    --bs-warning-rgb: var(--skin-accent-rgb);
+    --bs-dark-rgb: 13, 7, 23;
+    --bs-black-rgb: 8, 4, 15;
+    --bs-light-rgb: 18, 10, 29;
+    --bs-danger-rgb: 255, 107, 61;            /* 霓虹橘 */
+    --bs-success-rgb: 47, 227, 154;           /* 霓虹綠 */
+    --bs-info-rgb: 38, 231, 240;
+    --bs-secondary-rgb: 107, 90, 142;
+    --bs-primary-rgb: 138, 92, 255;           /* 霓虹紫 */
+}
+
+
+/* =====================================================================
+   二、共用規則：三套主題都用同一組規則，只是讀到的變數不同
+   ===================================================================== */
+
+/* 標題字型 */
+html[data-skin] :is(h1, h2, h3, h4, h5, h6, .h1, .h2, .h3, .h4, .h5, .h6, .display-5, .navbar-brand) {
+    font-family: var(--skin-font-display);
+}
+
+html[data-skin] .eyebrow {
+    font-family: var(--skin-font-eyebrow);
+}
+
+/* 選取文字時的顏色 */
+html[data-skin] ::selection {
+    background: var(--skin-accent);
+    color: var(--skin-on-accent);
+}
+
+/* ----- 文字顏色（Bootstrap 5.1 有些是寫死的，要加 !important 才蓋得掉） ----- */
+html[data-skin] .text-white {
+    color: var(--skin-on-dark) !important;
+}
+
+html[data-skin] .text-white-50 {
+    color: var(--skin-on-dark-muted) !important;
+}
+
+html[data-skin] .text-muted {
+    color: var(--skin-muted) !important;
+}
+
+html[data-skin] .text-dark {
+    color: var(--skin-ink) !important;
+}
+
+/* 強調色放在淺色區塊上時，用比較深的版本 */
+html[data-skin] .bg-light .text-warning {
+    color: var(--skin-accent-on-light) !important;
+}
+
+/* 強調色底上的文字（標籤、頁尾警語橫幅） */
+html[data-skin] .bg-warning.text-dark {
+    color: var(--skin-on-accent) !important;
+}
+
+html[data-skin] .badge.bg-info {
+    background-color: var(--skin-accent-2) !important;
+    color: var(--skin-on-accent-2) !important;
+}
+
+/* ----- 底色與框線 ----- */
+html[data-skin] .bg-white {
+    background-color: var(--skin-surface) !important;
+}
+
+html[data-skin] .card {
+    background-color: var(--skin-surface);
+    color: var(--skin-ink);
+    border-radius: var(--skin-radius);
+}
+
+html[data-skin] :is(.rounded, .rounded-top) {
+    border-radius: var(--skin-radius) !important;
+}
+
+html[data-skin] .border {
+    border-color: var(--skin-line) !important;
+}
+
+/* 深色區塊裡的框線（品酒知識的四個步驟） */
+html[data-skin] .border-secondary {
+    border-color: var(--skin-line-dark) !important;
+}
+
+html[data-skin] .border-warning {
+    border-color: var(--skin-accent) !important;
+}
+
+html[data-skin] .progress {
+    background-color: var(--skin-line);
+    border-radius: var(--skin-radius);
+}
+
+/* ----- 連結 ----- */
+html[data-skin] .link-dark {
+    color: var(--skin-ink);
+}
+
+html[data-skin] .link-light {
+    color: var(--skin-on-dark-muted);
+}
+
+html[data-skin] :is(.link-dark, .link-light):hover {
+    color: var(--skin-accent);
+}
+
+/* ----- 按鈕 ----- */
+html[data-skin] .btn {
+    border-radius: var(--skin-btn-radius);
+}
+
+html[data-skin] .btn.rounded-circle {
+    border-radius: 50% !important;
+}
+
+/* 主要按鈕：強調色實心 */
+html[data-skin] .btn-warning {
+    background-color: var(--skin-accent);
+    border-color: var(--skin-accent);
+    color: var(--skin-on-accent);
+}
+
+html[data-skin] .btn-warning:hover {
+    background-color: var(--skin-accent);
+    border-color: var(--skin-accent);
+    color: var(--skin-on-accent);
+    filter: brightness(1.12);
+}
+
+/* 深色按鈕（加入購物車、立即報名） */
+html[data-skin] .btn-dark {
+    background-color: rgb(var(--bs-dark-rgb));
+    border-color: rgb(var(--bs-dark-rgb));
+    color: var(--skin-on-dark);
+}
+
+html[data-skin] .btn-dark:hover {
+    background-color: var(--skin-accent);
+    border-color: var(--skin-accent);
+    color: var(--skin-on-accent);
+}
+
+html[data-skin] .btn-outline-warning {
+    color: var(--skin-accent);
+    border-color: var(--skin-accent);
+}
+
+html[data-skin] .btn-outline-warning:hover {
+    background-color: var(--skin-accent);
+    color: var(--skin-on-accent);
+}
+
+html[data-skin] .btn-outline-light {
+    color: var(--skin-on-dark);
+    border-color: var(--skin-on-dark-muted);
+}
+
+html[data-skin] .btn-outline-light:hover {
+    background-color: var(--skin-on-dark);
+    border-color: var(--skin-on-dark);
+    color: rgb(var(--bs-dark-rgb));
+}
+
+html[data-skin] .btn-outline-secondary {
+    color: var(--skin-muted);
+    border-color: var(--skin-line);
+}
+
+/* 收藏愛心按鈕 */
+html[data-skin] .btn-light {
+    background-color: var(--skin-surface);
+    border-color: var(--skin-line);
+    color: var(--skin-ink);
+}
+
+html[data-skin] .btn-light:hover {
+    color: var(--skin-accent-2);
+}
+
+/* ----- 表單（導覽列搜尋、電子報） ----- */
+html[data-skin] .form-control {
+    background-color: rgba(255, 255, 255, .06);
+    border-color: var(--skin-line-dark);
+    color: var(--skin-on-dark);
+    border-radius: var(--skin-btn-radius);
+}
+
+html[data-skin] .form-control::placeholder {
+    color: var(--skin-on-dark-muted);
+}
+
+html[data-skin] .form-control:focus {
+    border-color: var(--skin-accent);
+    box-shadow: 0 0 0 .2rem rgba(var(--skin-accent-rgb), .25);
+}
+
+/* input-group 裡的輸入框和按鈕要接在一起，右邊不能是圓角 */
+html[data-skin] .input-group > .form-control {
+    border-radius: var(--skin-btn-radius) 0 0 var(--skin-btn-radius);
+}
+
+html[data-skin] .input-group > .btn {
+    border-radius: 0 var(--skin-btn-radius) var(--skin-btn-radius) 0;
+}
+
+/* ----- 導覽列 ----- */
+html[data-skin] .navbar-dark .navbar-nav .nav-link {
+    color: var(--skin-on-dark-muted);
+}
+
+html[data-skin] .navbar-dark .navbar-nav .nav-link:hover,
+html[data-skin] .navbar-dark .navbar-nav .nav-link.active {
+    color: var(--skin-accent);
+}
+
+/* ----- 下拉選單 ----- */
+html[data-skin] .dropdown-menu-dark {
+    background-color: rgb(var(--bs-black-rgb));
+    border: 1px solid var(--skin-line-dark);
+    border-radius: var(--skin-radius);
+}
+
+html[data-skin] .dropdown-menu-dark .dropdown-item {
+    color: var(--skin-on-dark);
+}
+
+html[data-skin] .dropdown-menu-dark .dropdown-item:hover {
+    background-color: rgba(var(--skin-accent-rgb), .15);
+}
+
+html[data-skin] .dropdown-menu-dark .dropdown-item.active {
+    background-color: var(--skin-accent);
+    color: var(--skin-on-accent);
+}
+
+html[data-skin] .dropdown-menu-dark .dropdown-header {
+    color: var(--skin-accent);
+}
+
+/* ----- 提醒框 ----- */
+html[data-skin] .alert-warning {
+    background-color: rgba(var(--skin-accent-rgb), .12);
+    border-color: rgba(var(--skin-accent-rgb), .5);
+    color: inherit;
+    border-radius: var(--skin-radius);
+}
+
+/* ----- 原本 <style> 裡寫死琥珀色的地方 ----- */
+html[data-skin] .accordion-dark .accordion-button {
+    color: var(--skin-on-dark);
+}
+
+html[data-skin] .accordion-dark .accordion-button:not(.collapsed) {
+    background-color: rgba(var(--skin-accent-rgb), .1);
+}
+
+html[data-skin] .accordion-dark .accordion-body {
+    color: var(--skin-on-dark-muted);
+}
+
+html[data-skin] .accordion-dark .accordion-item {
+    border-color: var(--skin-line-dark);
+}
+
+html[data-skin] .store-list .list-group-item {
+    color: var(--skin-on-dark-muted);
+    border-color: var(--skin-line-dark);
+}
+
+html[data-skin] .store-list .list-group-item.active {
+    background-color: rgba(var(--skin-accent-rgb), .12);
+    border-color: var(--skin-accent);
+    color: var(--skin-on-dark);
+}
+
+
+/* =====================================================================
+   三、各主題的特色
+   ===================================================================== */
+
+/* ----- 復古酒標 ----- */
+
+/* 紙張紋理：用 SVG 的雜訊濾鏡（feTurbulence）畫出細細的顆粒，不用另外準備圖片 */
+html[data-skin="vintage"] body,
+html[data-skin="vintage"] .bg-light {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .25 0 0 0 0 .1 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* 導覽列下方：黃銅色雙線，像酒標的邊框 */
+html[data-skin="vintage"] .navbar {
+    border-bottom: 3px double var(--skin-accent);
+}
+
+/* 英文小標：斜體，兩側加裝飾符號 */
+html[data-skin="vintage"] .eyebrow {
+    font-style: italic;
+    letter-spacing: .15em;
+}
+
+html[data-skin="vintage"] .eyebrow::before {
+    content: "✦ ";
+}
+
+html[data-skin="vintage"] .eyebrow::after {
+    content: " ✦";
+}
+
+html[data-skin="vintage"] :is(h1, h2).fw-bold,
+html[data-skin="vintage"] .display-4 {
+    font-weight: 900 !important;
+}
+
+/* 卡片：細墨線框 + 往右下偏移的實心陰影，像凸版印刷 */
+html[data-skin="vintage"] .card {
+    border: 1px solid rgba(42, 31, 22, .45) !important;
+    box-shadow: 5px 5px 0 rgba(42, 31, 22, .12) !important;
+}
+
+html[data-skin="vintage"] .product-card:hover,
+html[data-skin="vintage"] .event-card:hover {
+    box-shadow: 8px 8px 0 rgba(140, 36, 51, .25) !important;
+}
+
+/* 按鈕：全大寫、字距加寬 */
+html[data-skin="vintage"] .btn {
+    letter-spacing: .08em;
+    font-weight: 700;
+}
+
+/* 照片加一點懷舊的棕色調 */
+html[data-skin="vintage"] :is(.product-card, .category-tile, .knowledge-img) img {
+    filter: sepia(.25) saturate(.9);
+}
+
+html[data-skin="vintage"] .hero-carousel .carousel-item img {
+    filter: brightness(45%) sepia(.4);
+}
+
+/* ----- 香檳黑金 ----- */
+
+/* 標題：細字 + 加寬字距，營造精品感 */
+html[data-skin="noir"] :is(h1, h2, h3, h4, h5, h6, .h5, .h6, .display-4, .display-5).fw-bold,
+html[data-skin="noir"] :is(h1, h2, .display-4) {
+    font-weight: 500 !important;
+}
+
+/* 只有大標題加寬字距；卡片標題比較長，加寬會被擠成兩行 */
+html[data-skin="noir"] :is(h1, h2, .display-4) {
+    letter-spacing: .12em;
+}
+
+html[data-skin="noir"] .eyebrow {
+    letter-spacing: .45em;
+    font-weight: 400 !important;
+}
+
+/* 區塊標題下方加一條短短的金線 */
+html[data-skin="noir"] section h2::after {
+    content: "";
+    display: block;
+    width: 48px;
+    height: 1px;
+    margin-top: .9rem;
+    background: var(--skin-accent);
+}
+
+html[data-skin="noir"] .text-center > h2::after {
+    margin-inline: auto;
+}
+
+/* 導覽列與頁尾上方：一條細金線 */
+html[data-skin="noir"] .navbar {
+    border-bottom: 1px solid var(--skin-line);
+}
+
+/* 卡片：不要陰影，只用細框線；滑鼠移上去框線變金色 */
+html[data-skin="noir"] .card {
+    border: 1px solid var(--skin-line) !important;
+    box-shadow: none !important;
+    transition: transform .3s ease, border-color .3s ease;
+}
+
+html[data-skin="noir"] .product-card:hover,
+html[data-skin="noir"] .event-card:hover {
+    border-color: var(--skin-accent) !important;
+    box-shadow: none !important;
+}
+
+/* 按鈕：透明底 + 金色細框，大寫加寬字距 */
+html[data-skin="noir"] .btn {
+    letter-spacing: .18em;
+    font-weight: 400;
+}
+
+html[data-skin="noir"] .btn-dark {
+    background-color: transparent;
+    border-color: var(--skin-accent);
+    color: var(--skin-accent);
+}
+
+/* 照片降低飽和度，滑鼠移上去才恢復彩色 */
+html[data-skin="noir"] :is(.product-card, .category-tile) img {
+    filter: saturate(.55) contrast(1.05);
+    transition: transform .6s ease, filter .6s ease;
+}
+
+html[data-skin="noir"] :is(.product-card, .category-tile):hover img {
+    filter: none;
+}
+
+/* Google 地圖反轉成深色（invert 反轉顏色，hue-rotate 再把色相轉回來，水和公園才不會變怪色） */
+html[data-skin="noir"] .store-map iframe,
+html[data-skin="neon"] .store-map iframe {
+    filter: invert(.9) hue-rotate(180deg) saturate(.5);
+}
+
+/* ----- 霓虹酒吧 ----- */
+
+/* 背景：左上粉紅、右邊藍色的霓虹光暈，固定不跟著捲動 */
+html[data-skin="neon"] body {
+    background-image:
+        radial-gradient(60vw 60vw at 0% 0%, rgba(255, 46, 136, .16), transparent 60%),
+        radial-gradient(50vw 50vw at 100% 40%, rgba(38, 231, 240, .1), transparent 60%);
+    background-attachment: fixed;
+}
+
+/* 原本的淺色區塊改成透明，露出背景光暈，再加上淡淡的格線 */
+html[data-skin="neon"] .bg-light {
+    background-color: transparent !important;
+    background-image:
+        linear-gradient(rgba(255, 255, 255, .035) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, .035) 1px, transparent 1px);
+    background-size: 44px 44px;
+}
+
+/* Bebas Neue 只有一種粗細，關掉瀏覽器的「假粗體」；中文用思源黑體最粗的 900 */
+html[data-skin="neon"] :is(h1, h2, h3, h4, h5, h6, .h5, .h6, .display-4, .display-5, .navbar-brand) {
+    font-weight: 900 !important;
+    font-synthesis: none;
+    letter-spacing: .04em;
+}
+
+/* 大標題發出粉紅色的霓虹光 */
+html[data-skin="neon"] :is(h1, h2, .navbar-brand) {
+    text-shadow: 0 0 .4em rgba(255, 46, 136, .65);
+}
+
+/* 英文小標改成霓虹藍並發光 */
+html[data-skin="neon"] .eyebrow {
+    color: var(--skin-accent-2) !important;
+    font-size: 1rem;
+    letter-spacing: .35em;
+    text-shadow: 0 0 10px rgba(38, 231, 240, .75);
+}
+
+/* 導覽列底部：粉紅色光條（.shadow 是 !important，要用 !important 才蓋得掉） */
+html[data-skin="neon"] .navbar {
+    box-shadow: 0 1px 0 rgba(255, 46, 136, .7), 0 0 28px rgba(255, 46, 136, .25) !important;
+}
+
+/* 卡片：細粉紅框，滑鼠移上去發光 */
+html[data-skin="neon"] .card {
+    border: 1px solid var(--skin-line) !important;
+    box-shadow: none !important;
+}
+
+html[data-skin="neon"] .product-card:hover,
+html[data-skin="neon"] .event-card:hover {
+    box-shadow: 0 0 0 1px var(--skin-accent), 0 0 32px rgba(255, 46, 136, .35) !important;
+}
+
+/* 按鈕發光 */
+html[data-skin="neon"] .btn-warning {
+    box-shadow: 0 0 18px rgba(255, 46, 136, .55);
+}
+
+html[data-skin="neon"] .btn-dark {
+    background-color: transparent;
+    border-color: var(--skin-accent-2);
+    color: var(--skin-accent-2);
+}
+
+html[data-skin="neon"] .btn-dark:hover {
+    background-color: var(--skin-accent-2);
+    border-color: var(--skin-accent-2);
+    color: var(--skin-on-accent-2);
+    box-shadow: 0 0 18px rgba(38, 231, 240, .55);
+}
+
+html[data-skin="neon"] .progress-bar {
+    box-shadow: 0 0 10px rgba(255, 46, 136, .7);
+}
+
+/* 照片加強飽和度，偏霓虹色調 */
+html[data-skin="neon"] :is(.product-card, .category-tile) img {
+    filter: saturate(1.25) contrast(1.05);
+}
+
+html[data-skin="neon"] .hero-carousel .carousel-item img {
+    filter: brightness(40%) saturate(1.4) hue-rotate(-12deg);
+}
