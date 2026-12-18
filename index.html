@@ -76,6 +76,43 @@
         .product-card:hover img {
             transform: scale(1.06);
         }
+
+        /* ----- 品酒知識 ----- */
+        /* 左側圖片：手機版至少 320px 高，電腦版跟著右側內容一樣高 */
+        .knowledge-img {
+            min-height: 320px;
+        }
+
+        .knowledge-img img {
+            object-fit: cover;
+        }
+
+        /* Bootstrap 5.1 的手風琴只有淺色版，這裡自己改成深色 */
+        .accordion-dark .accordion-item {
+            background-color: transparent;
+            border-color: rgba(255, 255, 255, .15);
+        }
+
+        .accordion-dark .accordion-button {
+            background-color: transparent;
+            color: #fff;
+            box-shadow: none;
+        }
+
+        /* 展開中的那一題：文字改成琥珀色 */
+        .accordion-dark .accordion-button:not(.collapsed) {
+            color: var(--bs-warning);
+            background-color: rgba(255, 193, 7, .08);
+        }
+
+        /* 右側箭頭原本是深色的，反轉成淺色 */
+        .accordion-dark .accordion-button::after {
+            filter: invert(1) grayscale(1) brightness(2);
+        }
+
+        .accordion-dark .accordion-body {
+            color: rgba(255, 255, 255, .7);
+        }
     </style>
 </head>
 
@@ -129,7 +166,7 @@
                         <a class="nav-link" href="#">調酒配方</a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link" href="#">品酒知識</a>
+                        <a class="nav-link" href="#knowledge">品酒知識</a>
                     </li>
                     <li class="nav-item">
                         <a class="nav-link" href="#">品飲活動</a>
@@ -548,6 +585,168 @@
                     </div>
                 </div>
 
+            </div>
+        </div>
+    </section>
+
+    <!-- ========== 品酒知識（滿版，左圖右文） ==========
+         row g-0：兩欄之間沒有間距，左邊圖片可以貼齊螢幕邊緣
+         手機版：圖片在上、文字在下；電腦版（lg 以上）：左右並排 -->
+    <section id="knowledge" class="bg-dark text-white">
+        <div class="row g-0">
+
+            <!-- 左：圖片
+                 position-relative 的容器 + position-absolute 撐滿的圖片 = 圖片高度自動跟著右邊內容 -->
+            <div class="col-lg-5 knowledge-img position-relative">
+                <img src="https://images.unsplash.com/photo-1572116469696-31de0f17cc34?w=1200&q=80&auto=format&fit=crop"
+                    class="position-absolute top-0 start-0 w-100 h-100" alt="燈光溫暖的酒吧吧台">
+            </div>
+
+            <!-- 右：文字內容 -->
+            <div class="col-lg-7">
+                <div class="p-4 p-md-5">
+                    <p class="eyebrow text-warning small fw-bold mb-1">TASTING GUIDE</p>
+                    <h2 class="fw-bold">品酒知識</h2>
+                    <p class="text-white-50 mb-4">第一次接觸烈酒不知道從何下手？先從四個步驟開始，再看看大家最常問的問題。</p>
+
+                    <!-- 品飲四步驟：手機 2 欄、平板以上 4 欄 -->
+                    <div class="row row-cols-2 row-cols-md-4 g-3 mb-5">
+                        <div class="col">
+                            <div class="border border-secondary rounded p-3 h-100">
+                                <div class="fs-3 fw-bold text-warning">01</div>
+                                <h3 class="h6 fw-bold">觀色 Look</h3>
+                                <small class="text-white-50">傾斜酒杯，觀察顏色深淺與杯壁上的酒腳。</small>
+                            </div>
+                        </div>
+                        <div class="col">
+                            <div class="border border-secondary rounded p-3 h-100">
+                                <div class="fs-3 fw-bold text-warning">02</div>
+                                <h3 class="h6 fw-bold">聞香 Nose</h3>
+                                <small class="text-white-50">杯口先離遠一點，再慢慢靠近，分幾次輕輕聞。</small>
+                            </div>
+                        </div>
+                        <div class="col">
+                            <div class="border border-secondary rounded p-3 h-100">
+                                <div class="fs-3 fw-bold text-warning">03</div>
+                                <h3 class="h6 fw-bold">品嚐 Palate</h3>
+                                <small class="text-white-50">小口含住，讓酒液覆蓋整個舌面再吞下。</small>
+                            </div>
+                        </div>
+                        <div class="col">
+                            <div class="border border-secondary rounded p-3 h-100">
+                                <div class="fs-3 fw-bold text-warning">04</div>
+                                <h3 class="h6 fw-bold">回味 Finish</h3>
+                                <small class="text-white-50">感受吞下後留在口中的餘韻有多長。</small>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Accordion 手風琴
+                         accordion-flush：拿掉外框與圓角，看起來更俐落
+                         accordion-dark：自訂的深色樣式（寫在 <style> 裡）
+                         data-bs-parent：同一時間只展開一題 -->
+                    <div class="accordion accordion-flush accordion-dark" id="knowledgeAccordion">
+
+                        <div class="accordion-item">
+                            <h3 class="accordion-header" id="qHead1">
+                                <button class="accordion-button" type="button" data-bs-toggle="collapse"
+                                    data-bs-target="#q1" aria-expanded="true" aria-controls="q1">
+                                    單一麥芽和調和式威士忌有什麼不同？
+                                </button>
+                            </h3>
+                            <div id="q1" class="accordion-collapse collapse show" aria-labelledby="qHead1"
+                                data-bs-parent="#knowledgeAccordion">
+                                <div class="accordion-body">
+                                    <strong class="text-white">單一麥芽</strong>是同一間蒸餾廠、只用發芽大麥、以壺式蒸餾器製成，風格鮮明。
+                                    <strong class="text-white">調和式</strong>則是把多間蒸餾廠的麥芽威士忌與穀物威士忌調和在一起，口感較順、價格也比較親民。
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="accordion-item">
+                            <h3 class="accordion-header" id="qHead2">
+                                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse"
+                                    data-bs-target="#q2" aria-expanded="false" aria-controls="q2">
+                                    酒標上的「12 年」是什麼意思？
+                                </button>
+                            </h3>
+                            <div id="q2" class="accordion-collapse collapse" aria-labelledby="qHead2"
+                                data-bs-parent="#knowledgeAccordion">
+                                <div class="accordion-body">
+                                    代表瓶中<strong class="text-white">最年輕</strong>的原酒，至少在橡木桶中熟成了 12 年。
+                                    威士忌裝瓶之後就不會再繼續熟成，所以放在家裡 10 年，它還是 12 年。
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="accordion-item">
+                            <h3 class="accordion-header" id="qHead3">
+                                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse"
+                                    data-bs-target="#q3" aria-expanded="false" aria-controls="q3">
+                                    威士忌要加冰嗎？
+                                </button>
+                            </h3>
+                            <div id="q3" class="accordion-collapse collapse" aria-labelledby="qHead3"
+                                data-bs-parent="#knowledgeAccordion">
+                                <div class="accordion-body">
+                                    看個人喜好。<strong class="text-white">純飲</strong>最能喝出原本的風味；
+                                    <strong class="text-white">加幾滴水</strong>能讓香氣打開；
+                                    <strong class="text-white">加冰</strong>會讓香氣收斂，但口感更順、更清爽。
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="accordion-item">
+                            <h3 class="accordion-header" id="qHead4">
+                                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse"
+                                    data-bs-target="#q4" aria-expanded="false" aria-controls="q4">
+                                    白蘭地上的 VS、VSOP、XO 代表什麼？
+                                </button>
+                            </h3>
+                            <div id="q4" class="accordion-collapse collapse" aria-labelledby="qHead4"
+                                data-bs-parent="#knowledgeAccordion">
+                                <div class="accordion-body">
+                                    這是干邑白蘭地的熟成等級：<strong class="text-white">VS</strong> 至少 2 年、
+                                    <strong class="text-white">VSOP</strong> 至少 4 年、
+                                    <strong class="text-white">XO</strong> 至少 10 年。等級越高，風味通常越圓潤複雜。
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="accordion-item">
+                            <h3 class="accordion-header" id="qHead5">
+                                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse"
+                                    data-bs-target="#q5" aria-expanded="false" aria-controls="q5">
+                                    琴酒和伏特加差在哪裡？
+                                </button>
+                            </h3>
+                            <div id="q5" class="accordion-collapse collapse" aria-labelledby="qHead5"
+                                data-bs-parent="#knowledgeAccordion">
+                                <div class="accordion-body">
+                                    兩者的基底都是中性烈酒。<strong class="text-white">琴酒</strong>必須以杜松子為主要風味，常再加入柑橘皮、芫荽籽等植物；
+                                    <strong class="text-white">伏特加</strong>則追求純淨、沒有明顯的味道，所以特別適合拿來調酒。
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="accordion-item">
+                            <h3 class="accordion-header" id="qHead6">
+                                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse"
+                                    data-bs-target="#q6" aria-expanded="false" aria-controls="q6">
+                                    開瓶之後可以放多久？
+                                </button>
+                            </h3>
+                            <div id="q6" class="accordion-collapse collapse" aria-labelledby="qHead6"
+                                data-bs-parent="#knowledgeAccordion">
+                                <div class="accordion-body">
+                                    烈酒的酒精濃度高，不容易變質。開瓶後鎖緊瓶蓋、<strong class="text-white">直立</strong>放在陰涼避光處，
+                                    一兩年內風味都還不錯；如果只剩半瓶以下，瓶中空氣多、氧化較快，建議幾個月內喝完。
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
             </div>
         </div>
     </section>
