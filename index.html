@@ -196,6 +196,23 @@
             transform: scale(1.06);
         }
 
+        /* ----- 調酒配方 ----- */
+        /* 載入中、找不到的訊息區：留一點高度，卡片出現時畫面不會跳太多 */
+        #cocktailStatus:not(:empty) {
+            min-height: 2rem;
+        }
+
+        /* Modal 裡「中文 / English」切換按鈕：選中的用強調色（跟著主題變色） */
+        .recipe-tabs .nav-link {
+            color: inherit;
+            padding: .25rem .9rem;
+        }
+
+        .recipe-tabs .nav-link.active {
+            background-color: rgb(var(--bs-warning-rgb));
+            color: #000;
+        }
+
         /* ----- 品酒知識 ----- */
         /* 左側圖片：手機版至少 320px 高，電腦版跟著右側內容一樣高 */
         .knowledge-img {
@@ -360,7 +377,7 @@
                     </li>
 
                     <li class="nav-item">
-                        <a class="nav-link" href="#"><i class="bi bi-cup-straw me-1" aria-hidden="true"></i>調酒配方</a>
+                        <a class="nav-link" href="#cocktails"><i class="bi bi-cup-straw me-1" aria-hidden="true"></i>調酒配方</a>
                     </li>
                     <li class="nav-item">
                         <a class="nav-link" href="#knowledge"><i class="bi bi-lightbulb me-1" aria-hidden="true"></i>品酒知識</a>
@@ -462,7 +479,7 @@
                     <h2 class="display-3 fw-bold">在家調出酒吧級雞尾酒</h2>
                     <p class="lead mb-4">從經典 Old Fashioned 到清爽琴通寧，步驟圖解一看就會。</p>
                     <div>
-                        <a href="#" class="btn btn-outline-light btn-lg px-4">看調酒配方<i class="bi bi-arrow-right ms-2" aria-hidden="true"></i></a>
+                        <a href="#cocktails" class="btn btn-outline-light btn-lg px-4">看調酒配方<i class="bi bi-arrow-right ms-2" aria-hidden="true"></i></a>
                     </div>
                 </div>
             </div>
@@ -824,6 +841,97 @@
                 </div>
 
             </div>
+        </div>
+    </section>
+
+    <!-- ========== 調酒配方（串接 TheCocktailDB API） ==========
+         這一區的卡片不是寫死在 HTML 裡，而是用 JavaScript 向 TheCocktailDB 要資料，
+         再產生 Bootstrap 卡片放進 #cocktailResults（程式在頁面最下方的「調酒配方」段落）
+         捲動到這一區附近才開始載入，避免一打開網頁就送出一堆請求 -->
+    <section id="cocktails" class="bg-white border-top py-5">
+        <div class="container-fluid px-3 px-lg-5">
+
+            <!-- 上方：左邊標題，右邊搜尋（大螢幕並排、小螢幕上下排） -->
+            <div class="row g-4 align-items-end mb-4">
+                <div class="col-lg-5">
+                    <p class="eyebrow text-warning small fw-bold mb-1">COCKTAIL RECIPES</p>
+                    <h2 class="fw-bold">調酒配方</h2>
+                    <p class="text-muted mb-0">搜尋酒名，或讓我們隨機推薦一杯，點卡片就能看材料與做法。</p>
+                </div>
+                <div class="col-lg-7">
+                    <!-- flex-column flex-sm-row：手機上下排，平板以上左右排 -->
+                    <form id="cocktailForm" class="d-flex flex-column flex-sm-row gap-2 mb-3" role="search">
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="bi bi-search" aria-hidden="true"></i></span>
+                            <input id="cocktailInput" type="search" class="form-control"
+                                placeholder="輸入英文酒名，例如 Mojito；或下方的中文名稱" aria-label="搜尋調酒">
+                            <button class="btn btn-dark" type="submit">搜尋</button>
+                        </div>
+                        <button class="btn btn-warning text-nowrap" type="button" id="cocktailRandom">
+                            <i class="bi bi-shuffle me-1" aria-hidden="true"></i>隨機一杯
+                        </button>
+                    </form>
+                    <!-- 熱門關鍵字：按鈕上的 data-query 是要送給 API 的英文名稱 -->
+                    <div class="d-flex flex-wrap align-items-center gap-2" id="cocktailQuick">
+                        <span class="small text-muted"><i class="bi bi-fire me-1" aria-hidden="true"></i>熱門：</span>
+                        <button type="button" class="btn btn-outline-dark btn-sm rounded-pill" data-query="Mojito">莫希托</button>
+                        <button type="button" class="btn btn-outline-dark btn-sm rounded-pill" data-query="Margarita">瑪格麗特</button>
+                        <button type="button" class="btn btn-outline-dark btn-sm rounded-pill" data-query="Negroni">內格羅尼</button>
+                        <button type="button" class="btn btn-outline-dark btn-sm rounded-pill" data-query="Old Fashioned">古典雞尾酒</button>
+                        <button type="button" class="btn btn-outline-dark btn-sm rounded-pill" data-query="Gin And Tonic">琴通寧</button>
+                        <button type="button" class="btn btn-outline-dark btn-sm rounded-pill" data-query="Long Island Iced Tea">長島冰茶</button>
+                        <button type="button" class="btn btn-outline-dark btn-sm rounded-pill" data-query="Martini">馬丁尼</button>
+                        <button type="button" class="btn btn-outline-dark btn-sm rounded-pill" data-query="Sour">酸酒類</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ===== 今晚適合喝什麼（串接 Open-Meteo 天氣 API） =====
+                 左邊：選門市 → 查那附近今晚 21:00 的天氣預報
+                 右邊：依照體感溫度與下雨機率推薦 3 杯調酒，點了會在下方顯示配方 -->
+            <div class="card border-0 shadow-sm overflow-hidden mb-4">
+                <div class="row g-0">
+                    <div class="col-md-5 col-lg-4 col-xl-3 bg-dark text-white p-4">
+                        <!-- btn-check：把 radio 選項做成按鈕的樣子，一次只能選一個 -->
+                        <div class="btn-group btn-group-sm w-100 mb-4" role="group" aria-label="選擇門市">
+                            <input type="radio" class="btn-check" name="tonightStore" id="storeTaipei" value="taipei" checked>
+                            <label class="btn btn-outline-light" for="storeTaipei">台北</label>
+                            <input type="radio" class="btn-check" name="tonightStore" id="storeTaichung" value="taichung">
+                            <label class="btn btn-outline-light" for="storeTaichung">台中</label>
+                            <input type="radio" class="btn-check" name="tonightStore" id="storeKaohsiung" value="kaohsiung">
+                            <label class="btn btn-outline-light" for="storeKaohsiung">高雄</label>
+                        </div>
+                        <!-- 天氣資料由 JavaScript 填入 -->
+                        <div id="tonightWeather" aria-live="polite">
+                            <div class="d-flex align-items-center gap-2 text-white-50">
+                                <div class="spinner-border spinner-border-sm text-warning" role="status" aria-hidden="true"></div>
+                                <span>查詢天氣中…</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-7 col-lg-8 col-xl-9 p-4 d-flex flex-column justify-content-center">
+                        <p class="eyebrow text-warning small fw-bold mb-1">TONIGHT'S PICK</p>
+                        <h3 class="h4 fw-bold mb-2" id="tonightTitle">今晚適合喝什麼？</h3>
+                        <p class="text-muted mb-3" id="tonightReason">看看門市附近今晚的天氣，幫你挑 3 杯最對味的調酒。</p>
+                        <div class="d-flex flex-wrap align-items-center gap-2" id="tonightPicks"></div>
+                        <p class="small text-muted mt-3 mb-0">
+                            天氣資料：<a href="https://open-meteo.com/" target="_blank" rel="noopener" class="link-dark">Open-Meteo</a>
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 狀態訊息（載入中、共幾款、找不到、連線失敗）
+                 aria-live="polite"：內容改變時，螢幕閱讀器會唸出來 -->
+            <div id="cocktailStatus" aria-live="polite"></div>
+
+            <!-- 卡片會由 JavaScript 放進這裡 -->
+            <div id="cocktailResults" class="row row-cols-2 row-cols-md-4 g-3 g-lg-4"></div>
+
+            <p class="small text-muted mt-4 mb-0">
+                <i class="bi bi-info-circle me-1" aria-hidden="true"></i>資料來源：<a href="https://www.thecocktaildb.com/" target="_blank"
+                    rel="noopener" class="link-dark">TheCocktailDB</a> 免費 API。酒名與材料以英文為主，中文做法為 API 提供的機器翻譯，僅供參考。
+            </p>
         </div>
     </section>
 
@@ -1298,6 +1406,7 @@
                     <ul class="list-unstyled small">
                         <li class="mb-2"><a href="#categories" class="link-light text-decoration-none">酒款分類</a></li>
                         <li class="mb-2"><a href="#featured" class="link-light text-decoration-none">本月精選</a></li>
+                        <li class="mb-2"><a href="#cocktails" class="link-light text-decoration-none">調酒配方</a></li>
                         <li class="mb-2"><a href="#knowledge" class="link-light text-decoration-none">品酒知識</a></li>
                         <li class="mb-2"><a href="#events" class="link-light text-decoration-none">品飲活動</a></li>
                     </ul>
@@ -1416,6 +1525,22 @@
         </div>
     </footer>
 
+    <!-- ========== 調酒配方的詳細內容（Modal） ==========
+         同一個 Modal 給所有卡片共用：打開前（show.bs.modal 事件），
+         JavaScript 從 event.relatedTarget 知道是哪張卡片被點，再把那杯酒的內容填進來
+         modal-dialog-scrollable：內容太長時，只有 Modal 裡面捲動 -->
+    <div class="modal fade" id="cocktailModal" tabindex="-1" aria-labelledby="cocktailModalTitle" aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2 class="modal-title h5 fw-bold" id="cocktailModalTitle">調酒配方</h2>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="關閉"></button>
+                </div>
+                <div class="modal-body" id="cocktailModalBody"></div>
+            </div>
+        </div>
+    </div>
+
     <!-- ========== 年齡確認視窗（Modal） ==========
          data-bs-backdrop="static"：點背景不會關閉
          data-bs-keyboard="false"：按 Esc 也不會關閉
@@ -1525,6 +1650,603 @@
 
         // Bootswatch 主題的字型、間距不同，CSS 載入完成後重新計算視差
         themeLink.addEventListener('load', resetParallax);
+
+        // ===== 調酒配方（TheCocktailDB API） =====
+        // API 說明：https://www.thecocktaildb.com/api.php
+        // 網址裡的 1 是官方提供的免費測試金鑰，不用註冊；只有前端也能直接呼叫
+        //   search.php?s=名稱   用名稱搜尋（找不到時回傳 { drinks: null }）
+        //   lookup.php?i=編號   用編號查一杯
+        //   random.php          隨機一杯
+        var COCKTAIL_API = 'https://www.thecocktaildb.com/api/json/v1/1/';
+
+        // 一開始先顯示的 8 款經典調酒（TheCocktailDB 的編號）
+        var CLASSIC_COCKTAILS = ['11003', '11000', '11007', '11001', '11005', '11004', '17212', '178325'];
+
+        // 中文名稱 ↔ 英文名稱：讓搜尋框可以輸入中文，卡片也能顯示中文名稱
+        var COCKTAIL_NAMES = {
+            '內格羅尼': 'Negroni',
+            '莫希托': 'Mojito',
+            '瑪格麗特': 'Margarita',
+            '古典雞尾酒': 'Old Fashioned',
+            '不甜馬丁尼': 'Dry Martini',
+            '馬丁尼': 'Martini',
+            '威士忌酸酒': 'Whiskey Sour',
+            '酸酒類': 'Sour',
+            '黛綺莉': 'Daiquiri',
+            '柯夢波丹': 'Cosmopolitan',
+            '琴通寧': 'Gin And Tonic',
+            '長島冰茶': 'Long Island Iced Tea',
+            '濃縮咖啡馬丁尼': 'Espresso Martini',
+            '艾普羅氣泡酒': 'Aperol Spritz',
+            '湯姆可林': 'Tom Collins',
+            '鳳梨可樂達': 'Pina Colada',
+            '莫斯科騾子': 'Moscow Mule',
+            '血腥瑪麗': 'Bloody Mary',
+            '曼哈頓': 'Manhattan',
+            '白色俄羅斯': 'White Russian',
+            '帕洛瑪': 'Paloma',
+            '林蔭大道': 'Boulevardier',
+            '熱托迪': 'Hot Toddy',
+            '愛爾蘭咖啡': 'Irish Coffee'
+        };
+
+        // 反過來查：英文名稱（小寫）→ 中文名稱
+        var COCKTAIL_NAMES_ZH = {};
+        Object.keys(COCKTAIL_NAMES).forEach(function (zh) {
+            COCKTAIL_NAMES_ZH[COCKTAIL_NAMES[zh].toLowerCase()] = zh;
+        });
+
+        // API 回傳的分類、杯型、材料都是英文，常見的先翻成中文；沒有對照的就顯示英文
+        var CATEGORY_ZH = {
+            'cocktail': '雞尾酒', 'ordinary drink': '經典調飲', 'shot': '一口飲',
+            'punch / party drink': '派對調酒', 'coffee / tea': '咖啡 / 茶', 'beer': '啤酒調飲',
+            'homemade liqueur': '自製利口酒', 'soft drink': '無酒精飲料', 'shake': '奶昔',
+            'cocoa': '可可', 'other / unknown': '其他'
+        };
+        var ALCOHOLIC_ZH = { 'alcoholic': '含酒精', 'non alcoholic': '無酒精', 'optional alcohol': '酒精可加可不加' };
+        var GLASS_ZH = {
+            'cocktail glass': '雞尾酒杯', 'old-fashioned glass': '古典杯', 'highball glass': '高球杯',
+            'collins glass': '可林杯', 'martini glass': '馬丁尼杯', 'margarita/coupette glass': '瑪格麗特杯',
+            'margarita glass': '瑪格麗特杯', 'coupe glass': '碟形杯', 'champagne flute': '香檳杯',
+            'wine glass': '葡萄酒杯', 'shot glass': '一口杯', 'whiskey sour glass': '酸酒杯',
+            'hurricane glass': '颶風杯', 'copper mug': '銅杯', 'beer mug': '啤酒杯', 'pint glass': '品脫杯',
+            'irish coffee cup': '愛爾蘭咖啡杯', 'punch bowl': '調酒缽', 'mason jar': '梅森罐',
+            'brandy snifter': '白蘭地杯', 'cordial glass': '利口酒杯', 'nick and nora glass': '尼克諾拉杯'
+        };
+        var INGREDIENT_ZH = {
+            'gin': '琴酒', 'vodka': '伏特加', 'tequila': '龍舌蘭', 'rum': '蘭姆酒', 'light rum': '白蘭姆酒',
+            'white rum': '白蘭姆酒', 'dark rum': '黑蘭姆酒', 'spiced rum': '香料蘭姆酒', 'bourbon': '波本威士忌',
+            'whiskey': '威士忌', 'blended whiskey': '調和威士忌', 'scotch': '蘇格蘭威士忌', 'rye whiskey': '裸麥威士忌',
+            'brandy': '白蘭地', 'cognac': '干邑白蘭地', 'campari': '金巴利', 'aperol': '艾普羅',
+            'sweet vermouth': '甜香艾酒', 'dry vermouth': '不甜香艾酒', 'vermouth': '香艾酒',
+            'triple sec': '橙皮酒', 'cointreau': '君度橙酒', 'kahlua': '卡魯哇咖啡酒', 'coffee liqueur': '咖啡香甜酒',
+            'prosecco': '普羅賽克氣泡酒', 'champagne': '香檳', 'angostura bitters': '安格仕苦精', 'bitters': '苦精',
+            'lime': '萊姆', 'lime juice': '萊姆汁', 'lemon': '檸檬', 'lemon juice': '檸檬汁', 'lemon peel': '檸檬皮',
+            'orange': '柳橙', 'orange peel': '柳橙皮', 'orange juice': '柳橙汁', 'cranberry juice': '蔓越莓汁',
+            'pineapple juice': '鳳梨汁', 'tomato juice': '番茄汁', 'sugar': '糖', 'sugar syrup': '糖漿',
+            'simple syrup': '糖漿', 'powdered sugar': '糖粉', 'grenadine': '紅石榴糖漿', 'mint': '薄荷',
+            'soda water': '蘇打水', 'club soda': '蘇打水', 'carbonated water': '氣泡水', 'tonic water': '通寧水',
+            'ginger ale': '薑汁汽水', 'ginger beer': '薑汁啤酒', 'coca-cola': '可樂', 'cola': '可樂',
+            'water': '水', 'ice': '冰塊', 'salt': '鹽', 'egg white': '蛋白', 'espresso': '濃縮咖啡',
+            'cream': '鮮奶油', 'milk': '牛奶', 'coconut milk': '椰奶', 'cherry': '櫻桃',
+            'maraschino cherry': '酒漬櫻桃', 'olive': '橄欖', 'sweet and sour': '酸甜汁'
+        };
+
+        // 查對照表：有中文就回傳中文，沒有就回傳空字串
+        function toChinese(table, english) {
+            return (english && table[english.toLowerCase()]) || '';
+        }
+
+        // 把 API 給的文字放進 HTML 之前，先把 < > & " ' 轉成安全的寫法
+        // 這樣就算資料裡有 HTML 標籤，也只會顯示成文字，不會被瀏覽器當成程式執行
+        function escapeHtml(text) {
+            return String(text == null ? '' : text)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        // 材料分散在 strIngredient1～15 和 strMeasure1～15 這 30 個欄位，整理成一個陣列
+        function getIngredients(drink) {
+            var list = [];
+            for (var i = 1; i <= 15; i++) {
+                var name = drink['strIngredient' + i];
+                if (name && name.trim()) {
+                    list.push({ name: name.trim(), measure: (drink['strMeasure' + i] || '').trim() });
+                }
+            }
+            return list;
+        }
+
+        // 份量是 oz（盎司）時，在後面補上大約幾 ml（1 oz ≈ 30 ml）
+        // 例如 "1 1/2 oz" → "1 1/2 oz（約 45 ml）"、"2-3 oz" → "2-3 oz（約 60–90 ml）"
+        function addMilliliters(measure) {
+            var match = measure.match(/^([\d\s\/.\-]+)\s*oz/i);
+            if (!match) {
+                return measure;
+            }
+            // 把 "1 1/2" 這種帶分數換成小數 1.5
+            function toNumber(text) {
+                return text.trim().split(/\s+/).reduce(function (sum, part) {
+                    var fraction = part.split('/');
+                    return sum + (fraction.length === 2 ? fraction[0] / fraction[1] : Number(part));
+                }, 0);
+            }
+            var ml = match[1].split('-').map(function (part) {
+                return Math.round(toNumber(part) * 30);
+            });
+            if (ml.some(isNaN)) {
+                return measure;
+            }
+            return measure + '（約 ' + ml.join('–') + ' ml）';
+        }
+
+        // 把做法拆成一步一步：中文用「。」分句，英文用 . ! ? 分句
+        function toSteps(text, lang) {
+            if (!text) {
+                return [];
+            }
+            var parts = lang === 'zh'
+                ? text.split('。').map(function (s) { return s.trim() ? s.trim() + '。' : ''; })
+                : (text.match(/[^.!?]+[.!?]*/g) || []).map(function (s) { return s.trim(); });
+            return parts.filter(function (s) { return s.length > 1; });
+        }
+
+        var cocktailResults = document.getElementById('cocktailResults');
+        var cocktailStatus = document.getElementById('cocktailStatus');
+        var cocktailInput = document.getElementById('cocktailInput');
+        var cocktailModalEl = document.getElementById('cocktailModal');
+
+        // 已經拿到的酒款資料先存起來（編號 → 資料），打開 Modal 時直接拿，不用再呼叫一次 API
+        var cocktailCache = {};
+
+        // 產生一張卡片的 HTML（反引號 ` ` 是「樣板字串」，可以跨行，並用 ${ } 放入變數）
+        function cocktailCardHtml(drink) {
+            cocktailCache[drink.idDrink] = drink;
+            var zhName = COCKTAIL_NAMES_ZH[drink.strDrink.toLowerCase()];
+            var category = toChinese(CATEGORY_ZH, drink.strCategory) || drink.strCategory;
+            var firstIngredients = getIngredients(drink).slice(0, 3).map(function (item) {
+                return toChinese(INGREDIENT_ZH, item.name) || item.name;
+            }).join('、');
+
+            // 沿用「本月精選酒款」的 product-card：滑鼠移上去卡片浮起、圖片放大
+            // stretched-link：讓整張卡片都可以點；data-id 告訴 Modal 要顯示哪一杯
+            return `
+                <div class="col">
+                    <div class="card product-card h-100 border-0 shadow-sm">
+                        <div class="ratio ratio-1x1 overflow-hidden rounded-top">
+                            <img src="${escapeHtml(drink.strDrinkThumb)}/large" alt="${escapeHtml(drink.strDrink)}" loading="lazy">
+                        </div>
+                        <div class="card-body">
+                            <small class="text-muted">${escapeHtml(category)}</small>
+                            <h3 class="h6 card-title fw-bold mt-1 mb-1">
+                                <a href="#" class="stretched-link text-reset text-decoration-none" data-bs-toggle="modal"
+                                    data-bs-target="#cocktailModal" data-id="${escapeHtml(drink.idDrink)}">${escapeHtml(drink.strDrink)}</a>
+                            </h3>
+                            ${zhName ? `<p class="small mb-1">${escapeHtml(zhName)}</p>` : ''}
+                            <small class="text-muted d-block text-truncate">
+                                <i class="bi bi-droplet me-1" aria-hidden="true"></i>${escapeHtml(firstIngredients)}
+                            </small>
+                        </div>
+                    </div>
+                </div>`;
+        }
+
+        // 狀態訊息：type 是 Bootstrap 的 alert 顏色（secondary、danger…）
+        function showCocktailMessage(type, html) {
+            cocktailResults.innerHTML = '';
+            cocktailStatus.innerHTML = `<div class="alert alert-${type} d-flex align-items-center gap-2 flex-wrap" role="alert">${html}</div>`;
+        }
+
+        // 記住上一次要載入什麼，連線失敗時「再試一次」按鈕會用到
+        var lastCocktailLoad = null;
+        // 每次載入都給一個編號；如果使用者連按好幾次，比較慢回來的舊結果就丟掉，不會蓋掉新結果
+        var cocktailRequestId = 0;
+
+        // 送出一個或多個 API 請求，把所有結果合併成卡片顯示出來
+        // async / await：等 fetch 拿到資料再往下執行，寫起來像一般由上往下的程式
+        async function loadCocktails(urls, label) {
+            var requestId = ++cocktailRequestId;
+            lastCocktailLoad = function () { return loadCocktails(urls, label); };
+
+            // 載入中：Bootstrap 的 Spinner
+            cocktailResults.innerHTML = '';
+            cocktailStatus.innerHTML = `
+                <div class="d-flex align-items-center gap-2 text-muted py-4">
+                    <div class="spinner-border spinner-border-sm text-warning" role="status" aria-hidden="true"></div>
+                    <span>正在調製「${escapeHtml(label)}」…</span>
+                </div>`;
+
+            try {
+                // Promise.all：多個請求同時送出，全部回來後才繼續
+                var responses = await Promise.all(urls.map(function (url) {
+                    return fetch(url).then(function (response) {
+                        if (!response.ok) {
+                            throw new Error('HTTP ' + response.status);
+                        }
+                        return response.json();
+                    });
+                }));
+
+                if (requestId !== cocktailRequestId) {
+                    return [];   // 已經有更新的請求了，這次的結果不要了
+                }
+
+                // 每個回應都長這樣：{ drinks: [ … ] }，找不到時是 { drinks: null }
+                var drinks = [];
+                responses.forEach(function (data) {
+                    (data.drinks || []).forEach(function (drink) {
+                        drinks.push(drink);
+                    });
+                });
+
+                if (drinks.length === 0) {
+                    showCocktailMessage('secondary',
+                        `<i class="bi bi-search" aria-hidden="true"></i>找不到「${escapeHtml(label)}」的調酒，試試其他英文名稱，或按「隨機一杯」。`);
+                    return [];
+                }
+
+                cocktailStatus.innerHTML = `<p class="small text-muted mb-3">${escapeHtml(label)}：共 ${drinks.length} 款</p>`;
+                cocktailResults.innerHTML = drinks.map(cocktailCardHtml).join('');
+                resetParallax();   // 這一區變高了，下面品酒知識的視差圖片要重新計算位置
+                return drinks;
+            } catch (error) {
+                if (requestId === cocktailRequestId) {
+                    showCocktailMessage('danger',
+                        `<i class="bi bi-wifi-off" aria-hidden="true"></i>連不上調酒資料庫，請確認網路後再試一次。
+                         <button type="button" class="btn btn-sm btn-outline-danger ms-auto" data-retry>
+                            <i class="bi bi-arrow-clockwise me-1" aria-hidden="true"></i>再試一次</button>`);
+                }
+                return [];
+            }
+        }
+
+        // 用名稱搜尋（可以輸入中文對照表裡的名稱）
+        function searchCocktails(keyword) {
+            var query = COCKTAIL_NAMES[keyword] || keyword;
+            return loadCocktails([COCKTAIL_API + 'search.php?s=' + encodeURIComponent(query)], keyword);
+        }
+
+        // 一開始的經典調酒：8 個 lookup 請求同時送出
+        function loadClassicCocktails() {
+            var urls = CLASSIC_COCKTAILS.map(function (id) {
+                return COCKTAIL_API + 'lookup.php?i=' + id;
+            });
+            return loadCocktails(urls, '經典調酒');
+        }
+
+        // 搜尋表單：preventDefault() 取消表單原本「重新整理頁面」的行為
+        document.getElementById('cocktailForm').addEventListener('submit', function (event) {
+            event.preventDefault();
+            var keyword = cocktailInput.value.trim();
+            if (keyword) {
+                searchCocktails(keyword);
+            } else {
+                loadClassicCocktails();   // 清空搜尋框再按搜尋，就回到經典調酒
+            }
+        });
+
+        // 熱門關鍵字按鈕
+        document.querySelectorAll('#cocktailQuick [data-query]').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+                cocktailInput.value = btn.textContent;
+                loadCocktails([COCKTAIL_API + 'search.php?s=' + encodeURIComponent(btn.dataset.query)], btn.textContent);
+            });
+        });
+
+        // 隨機一杯：載入完成後直接打開 Modal
+        var cocktailRandomBtn = document.getElementById('cocktailRandom');
+        cocktailRandomBtn.addEventListener('click', async function () {
+            cocktailRandomBtn.disabled = true;   // 載入中先停用，避免連按
+            cocktailInput.value = '';
+            var drinks = await loadCocktails([COCKTAIL_API + 'random.php'], '隨機推薦');
+            cocktailRandomBtn.disabled = false;
+            if (drinks.length) {
+                // show() 可以傳入「是誰打開的」，Modal 的 event.relatedTarget 就會是這張卡片的連結
+                bootstrap.Modal.getOrCreateInstance(cocktailModalEl).show(cocktailResults.querySelector('[data-id]'));
+            }
+        });
+
+        // 「再試一次」按鈕是後來才產生的，所以把監聽加在外層（事件委派）
+        cocktailStatus.addEventListener('click', function (event) {
+            if (event.target.closest('[data-retry]') && lastCocktailLoad) {
+                lastCocktailLoad();
+            }
+        });
+
+        // Modal 打開前：依照被點的卡片，把那杯酒的內容填進去
+        cocktailModalEl.addEventListener('show.bs.modal', function (event) {
+            var drink = cocktailCache[event.relatedTarget.dataset.id];
+            var zhName = COCKTAIL_NAMES_ZH[drink.strDrink.toLowerCase()];
+            var ingredients = getIngredients(drink);
+            var stepsZh = toSteps(drink['strInstructionsZH-HANT'], 'zh');
+            var stepsEn = toSteps(drink.strInstructions, 'en');
+            var hasZh = stepsZh.length > 0;
+
+            function stepsHtml(steps) {
+                return '<ol class="ps-3 mb-0">' + steps.map(function (step) {
+                    return `<li class="mb-1">${escapeHtml(step)}</li>`;
+                }).join('') + '</ol>';
+            }
+
+            document.getElementById('cocktailModalTitle').innerHTML =
+                escapeHtml(drink.strDrink) + (zhName ? ` <small class="text-muted fw-normal">${escapeHtml(zhName)}</small>` : '');
+
+            document.getElementById('cocktailModalBody').innerHTML = `
+                <div class="row g-4">
+                    <div class="col-md-5">
+                        <img src="${escapeHtml(drink.strDrinkThumb)}" alt="${escapeHtml(drink.strDrink)}" class="img-fluid rounded w-100 mb-3">
+                        <div class="d-flex flex-wrap gap-2">
+                            <span class="badge bg-warning text-dark">${escapeHtml(toChinese(ALCOHOLIC_ZH, drink.strAlcoholic) || drink.strAlcoholic)}</span>
+                            <span class="badge bg-dark">${escapeHtml(toChinese(CATEGORY_ZH, drink.strCategory) || drink.strCategory)}</span>
+                            <span class="badge bg-secondary"><i class="bi bi-cup me-1" aria-hidden="true"></i>${escapeHtml(toChinese(GLASS_ZH, drink.strGlass) || drink.strGlass)}</span>
+                        </div>
+                    </div>
+                    <div class="col-md-7">
+                        <h3 class="h6 fw-bold"><i class="bi bi-list-check me-1" aria-hidden="true"></i>材料（${ingredients.length} 種）</h3>
+                        <ul class="list-group list-group-flush mb-4">
+                            ${ingredients.map(function (item) {
+                                var zh = toChinese(INGREDIENT_ZH, item.name);
+                                return `
+                                <li class="list-group-item d-flex justify-content-between gap-3 px-0">
+                                    <span>${zh ? escapeHtml(zh) + ` <small class="text-muted">${escapeHtml(item.name)}</small>` : escapeHtml(item.name)}</span>
+                                    <span class="text-muted text-end">${escapeHtml(addMilliliters(item.measure)) || '適量'}</span>
+                                </li>`;
+                            }).join('')}
+                        </ul>
+
+                        <div class="d-flex align-items-center justify-content-between mb-2">
+                            <h3 class="h6 fw-bold mb-0"><i class="bi bi-journal-text me-1" aria-hidden="true"></i>做法</h3>
+                            ${hasZh ? `
+                            <!-- 中文 / English 切換：Bootstrap 的 Pills，data-bs-toggle="pill" 不用寫 JavaScript 就能切換 -->
+                            <ul class="nav nav-pills recipe-tabs small" role="tablist">
+                                <li class="nav-item" role="presentation">
+                                    <button class="nav-link rounded-pill active" data-bs-toggle="pill" data-bs-target="#recipeZh"
+                                        type="button" role="tab" aria-controls="recipeZh" aria-selected="true">中文</button>
+                                </li>
+                                <li class="nav-item" role="presentation">
+                                    <button class="nav-link rounded-pill" data-bs-toggle="pill" data-bs-target="#recipeEn"
+                                        type="button" role="tab" aria-controls="recipeEn" aria-selected="false">English</button>
+                                </li>
+                            </ul>` : ''}
+                        </div>
+                        <div class="tab-content">
+                            ${hasZh ? `
+                            <div class="tab-pane fade show active" id="recipeZh" role="tabpanel">
+                                ${stepsHtml(stepsZh)}
+                                <p class="small text-muted mt-2 mb-0"><i class="bi bi-translate me-1" aria-hidden="true"></i>中文為機器翻譯，看不懂的地方請切換到英文原文。</p>
+                            </div>` : ''}
+                            <div class="tab-pane fade ${hasZh ? '' : 'show active'}" id="recipeEn" role="tabpanel" lang="en">
+                                ${stepsHtml(stepsEn)}
+                            </div>
+                        </div>
+                    </div>
+                </div>`;
+        });
+
+        // ===== 今晚適合喝什麼（Open-Meteo 天氣 API） =====
+        // API 說明：https://open-meteo.com/en/docs
+        // 免費、不用金鑰，只有前端也能直接呼叫；給經緯度就能查那個地點的天氣
+        var STORES = {
+            taipei: { name: '台北信義門市', lat: 25.0340, lng: 121.5645 },
+            taichung: { name: '台中勤美門市', lat: 24.1510, lng: 120.6634 },
+            kaohsiung: { name: '高雄駁二門市', lat: 22.6200, lng: 120.2817 }
+        };
+
+        // 推薦規則：由上往下檢查，第一個符合的就是答案
+        // test 是判斷條件（feels = 體感溫度，rainy = 會不會下雨），ids 是 TheCocktailDB 的酒款編號
+        var TONIGHT_RULES = [
+            {
+                test: function (w) { return w.rainy; },
+                title: '雨夜，來杯暖心的咖啡調酒',
+                reason: '外面濕濕冷冷的，帶咖啡香、口感濃郁的調酒最適合窩在室內慢慢喝。',
+                ids: ['13971', '17212', '12528']   // 愛爾蘭咖啡、濃縮咖啡馬丁尼、白色俄羅斯
+            },
+            {
+                test: function (w) { return w.feels >= 28; },
+                title: '悶熱的夜晚，來點冰涼氣泡',
+                reason: '體感超過 28°C，加了大量冰塊和氣泡水的清爽調酒最消暑。',
+                ids: ['11000', '11403', '11009']   // 莫希托、琴通寧、莫斯科騾子
+            },
+            {
+                test: function (w) { return w.feels >= 23; },
+                title: '微熱的晚上，酸甜清爽剛剛好',
+                reason: '溫度舒服偏暖，萊姆、葡萄柚帶來的酸甜感喝起來最順口。',
+                ids: ['11007', '11006', '17253']   // 瑪格麗特、黛綺莉、帕洛瑪
+            },
+            {
+                test: function (w) { return w.feels >= 17; },
+                title: '涼爽的夜晚，苦甜平衡的經典款',
+                reason: '微涼的天氣適合喝點有層次的酒，苦味和甜味互相平衡，越喝越有味道。',
+                ids: ['11003', '11004', '178325']  // 內格羅尼、威士忌酸酒、艾普羅氣泡酒
+            },
+            {
+                test: function (w) { return w.feels >= 10; },
+                title: '天冷了，烈酒為主的經典調酒最對味',
+                reason: '以威士忌為基底、不加果汁的調酒，喝下去從胸口暖起來。',
+                ids: ['11001', '11008', '17251']   // 古典雞尾酒、曼哈頓、林蔭大道
+            },
+            {
+                test: function () { return true; },   // 以上都不符合：低於 10°C
+                title: '寒流來襲，用熱調酒暖暖身',
+                reason: '低於 10°C 的夜晚，加了熱水、熱咖啡的調酒最能驅寒。',
+                ids: ['178345', '13971', '12528']  // 熱托迪、愛爾蘭咖啡、白色俄羅斯
+            }
+        ];
+
+        // Open-Meteo 用 WMO 天氣代碼表示天氣，轉成中文說明和 Bootstrap Icons 圖示
+        // 晚上的晴天要用月亮，所以晴天、多雲各準備白天和晚上兩種圖示
+        function describeWeather(code, isNight) {
+            if (code === 0) return { text: '晴朗', icon: isNight ? 'moon-stars' : 'sun' };
+            if (code <= 2) return { text: '晴時多雲', icon: isNight ? 'cloud-moon' : 'cloud-sun' };
+            if (code === 3) return { text: '陰天', icon: 'clouds' };
+            if (code <= 48) return { text: '有霧', icon: 'cloud-fog2' };
+            if (code <= 57) return { text: '毛毛雨', icon: 'cloud-drizzle' };
+            if (code <= 67) return { text: '下雨', icon: code >= 65 ? 'cloud-rain-heavy' : 'cloud-rain' };
+            if (code <= 77) return { text: '下雪', icon: 'cloud-snow' };
+            if (code <= 82) return { text: '陣雨', icon: 'cloud-rain-heavy' };
+            if (code <= 86) return { text: '陣雪', icon: 'cloud-snow' };
+            return { text: '雷雨', icon: 'cloud-lightning-rain' };
+        }
+
+        var tonightWeather = document.getElementById('tonightWeather');
+        var tonightPicks = document.getElementById('tonightPicks');
+        var tonightRequestId = 0;
+
+        // 顯示推薦：標題、原因，再加上 3 杯酒的按鈕
+        function showTonightRule(rule) {
+            document.getElementById('tonightTitle').textContent = rule.title;
+            document.getElementById('tonightReason').textContent = rule.reason;
+
+            // 先放一個「全部看看」按鈕，再放每一杯的按鈕（名稱從 COCKTAIL_NAMES 反查中文）
+            var label = '今晚推薦';
+            tonightPicks.innerHTML =
+                `<button type="button" class="btn btn-warning btn-sm" data-pick="all">
+                    <i class="bi bi-stars me-1" aria-hidden="true"></i>看推薦的 3 杯</button>` +
+                rule.ids.map(function (id) {
+                    return `<button type="button" class="btn btn-outline-dark btn-sm rounded-pill" data-pick="${id}">${escapeHtml(TONIGHT_NAMES[id] || id)}</button>`;
+                }).join('');
+
+            tonightPicks.querySelectorAll('[data-pick]').forEach(function (btn) {
+                btn.addEventListener('click', async function () {
+                    var urls = rule.ids.map(function (id) { return COCKTAIL_API + 'lookup.php?i=' + id; });
+                    cocktailInput.value = '';
+                    var drinks = await loadCocktails(urls, label);
+                    // 點的是單一杯：載入後直接打開那一杯的 Modal
+                    if (drinks.length && btn.dataset.pick !== 'all') {
+                        var link = cocktailResults.querySelector(`[data-id="${btn.dataset.pick}"]`);
+                        if (link) {
+                            bootstrap.Modal.getOrCreateInstance(cocktailModalEl).show(link);
+                        }
+                    }
+                });
+            });
+        }
+
+        // 推薦酒款的中文名稱（按鈕上顯示用）
+        var TONIGHT_NAMES = {
+            '13971': '愛爾蘭咖啡', '17212': '濃縮咖啡馬丁尼', '12528': '白色俄羅斯',
+            '11000': '莫希托', '11403': '琴通寧', '11009': '莫斯科騾子',
+            '11007': '瑪格麗特', '11006': '黛綺莉', '17253': '帕洛瑪',
+            '11003': '內格羅尼', '11004': '威士忌酸酒', '178325': '艾普羅氣泡酒',
+            '11001': '古典雞尾酒', '11008': '曼哈頓', '17251': '林蔭大道',
+            '178345': '熱托迪'
+        };
+
+        async function loadTonight(storeKey) {
+            var store = STORES[storeKey];
+            var requestId = ++tonightRequestId;
+
+            tonightWeather.innerHTML = `
+                <div class="d-flex align-items-center gap-2 text-white-50">
+                    <div class="spinner-border spinner-border-sm text-warning" role="status" aria-hidden="true"></div>
+                    <span>查詢${escapeHtml(store.name)}附近的天氣…</span>
+                </div>`;
+
+            // current：現在的天氣；hourly：未來每小時的預報（用來找今晚 21:00）
+            // timezone=Asia/Taipei：時間用台灣時間回傳
+            var url = 'https://api.open-meteo.com/v1/forecast'
+                + '?latitude=' + store.lat + '&longitude=' + store.lng
+                + '&current=temperature_2m'
+                + '&hourly=temperature_2m,apparent_temperature,weather_code,precipitation_probability'
+                + '&forecast_days=2&timezone=Asia%2FTaipei';
+
+            try {
+                var response = await fetch(url);
+                if (!response.ok) {
+                    throw new Error('HTTP ' + response.status);
+                }
+                var data = await response.json();
+                if (requestId !== tonightRequestId) {
+                    return;   // 使用者已經換了別的門市
+                }
+
+                // 在每小時預報裡，找「還沒過去的第一個 21:00」
+                // 時間格式像 "2026-12-18T21:00"，同樣格式的字串可以直接比大小
+                var nowHour = data.current.time.slice(0, 13);   // 例如 "2026-12-18T11"
+                var i = data.hourly.time.findIndex(function (time) {
+                    return time.endsWith('T21:00') && time.slice(0, 13) >= nowHour;
+                });
+                var isToday = data.hourly.time[i].slice(0, 10) === data.current.time.slice(0, 10);
+
+                var tonight = {
+                    temp: data.hourly.temperature_2m[i],
+                    feels: data.hourly.apparent_temperature[i],
+                    code: data.hourly.weather_code[i],
+                    rain: data.hourly.precipitation_probability[i]
+                };
+                // 天氣代碼 51 以上是毛毛雨、雨、雪、雷雨；或降雨機率 60% 以上，都當作會下雨
+                tonight.rainy = tonight.code >= 51 || tonight.rain >= 60;
+                var weather = describeWeather(tonight.code, true);
+
+                tonightWeather.innerHTML = `
+                    <p class="small text-white-50 mb-2"><i class="bi bi-geo-alt-fill me-1" aria-hidden="true"></i>${escapeHtml(store.name)}・${isToday ? '今晚' : '明晚'} 21:00</p>
+                    <div class="d-flex align-items-center gap-3">
+                        <i class="bi bi-${weather.icon} display-4 text-warning" aria-hidden="true"></i>
+                        <div>
+                            <div class="display-6 fw-bold lh-1">${Math.round(tonight.temp)}°C</div>
+                            <div class="text-white-50">${weather.text}</div>
+                        </div>
+                    </div>
+                    <ul class="list-unstyled small text-white-50 mt-3 mb-0">
+                        <li><i class="bi bi-thermometer-half me-1" aria-hidden="true"></i>體感 ${Math.round(tonight.feels)}°C</li>
+                        <li><i class="bi bi-umbrella me-1" aria-hidden="true"></i>降雨機率 ${tonight.rain}%</li>
+                        <li><i class="bi bi-clock me-1" aria-hidden="true"></i>現在 ${Math.round(data.current.temperature_2m)}°C</li>
+                    </ul>`;
+
+                // find()：找出第一條符合條件的規則
+                showTonightRule(TONIGHT_RULES.find(function (rule) { return rule.test(tonight); }));
+            } catch (error) {
+                if (requestId !== tonightRequestId) {
+                    return;
+                }
+                tonightWeather.innerHTML = `
+                    <p class="text-white-50 mb-2"><i class="bi bi-wifi-off me-1" aria-hidden="true"></i>暫時查不到天氣。</p>
+                    <button type="button" class="btn btn-outline-light btn-sm" data-weather-retry>
+                        <i class="bi bi-arrow-clockwise me-1" aria-hidden="true"></i>再試一次</button>`;
+                // 查不到天氣時，先推薦「涼爽」那一組經典款
+                showTonightRule(TONIGHT_RULES[3]);
+                document.getElementById('tonightReason').textContent = '暫時查不到天氣，先推薦幾款一年四季都好喝的經典調酒。';
+            }
+        }
+
+        function selectedStore() {
+            return document.querySelector('input[name="tonightStore"]:checked').value;
+        }
+
+        // 換門市：change 事件在選到另一個 radio 時觸發
+        document.querySelectorAll('input[name="tonightStore"]').forEach(function (radio) {
+            radio.addEventListener('change', function () {
+                loadTonight(radio.value);
+            });
+        });
+
+        tonightWeather.addEventListener('click', function (event) {
+            if (event.target.closest('[data-weather-retry]')) {
+                loadTonight(selectedStore());
+            }
+        });
+
+        // 捲動到調酒配方附近（還差 300px）才開始載入天氣和經典調酒
+        // IntersectionObserver：瀏覽器內建，可以知道某個元素有沒有進入畫面
+        function startCocktailSection() {
+            loadTonight(selectedStore());
+            loadClassicCocktails();
+        }
+
+        if ('IntersectionObserver' in window) {
+            var cocktailObserver = new IntersectionObserver(function (entries) {
+                if (entries[0].isIntersecting) {
+                    cocktailObserver.disconnect();   // 只需要載入一次
+                    startCocktailSection();
+                }
+            }, { rootMargin: '300px 0px' });
+            cocktailObserver.observe(document.getElementById('cocktails'));
+        } else {
+            startCocktailSection();
+        }
 
         // ===== 年齡確認視窗 =====
         // sessionStorage：只記在這個分頁裡，關掉分頁（或瀏覽器）再打開，就會再問一次

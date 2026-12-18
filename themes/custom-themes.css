@@ -295,6 +295,18 @@ html[data-skin] .btn-outline-light:hover {
     color: rgb(var(--bs-dark-rgb));
 }
 
+/* 調酒配方的熱門關鍵字按鈕 */
+html[data-skin] .btn-outline-dark {
+    color: var(--skin-ink);
+    border-color: var(--skin-line);
+}
+
+html[data-skin] .btn-outline-dark:hover {
+    background-color: var(--skin-accent);
+    border-color: var(--skin-accent);
+    color: var(--skin-on-accent);
+}
+
 html[data-skin] .btn-outline-secondary {
     color: var(--skin-muted);
     border-color: var(--skin-line);
@@ -311,15 +323,32 @@ html[data-skin] .btn-light:hover {
     color: var(--skin-accent-2);
 }
 
-/* ----- 表單（導覽列搜尋、電子報） ----- */
-html[data-skin] .form-control {
-    background-color: rgba(255, 255, 255, .06);
-    border-color: var(--skin-line-dark);
-    color: var(--skin-on-dark);
+/* ----- 表單 ----- */
+/* 一般區塊（例如調酒配方的搜尋框） */
+html[data-skin] .form-control,
+html[data-skin] .input-group-text {
+    background-color: var(--skin-surface);
+    border-color: var(--skin-line);
+    color: var(--skin-ink);
     border-radius: var(--skin-btn-radius);
 }
 
+html[data-skin] .input-group-text {
+    color: var(--skin-muted);
+}
+
 html[data-skin] .form-control::placeholder {
+    color: var(--skin-muted);
+}
+
+/* 深色區塊裡的表單（導覽列搜尋、頁尾電子報）：半透明底、淺色字 */
+html[data-skin] :is(.navbar, .bg-dark, .bg-black) .form-control {
+    background-color: rgba(255, 255, 255, .06);
+    border-color: var(--skin-line-dark);
+    color: var(--skin-on-dark);
+}
+
+html[data-skin] :is(.navbar, .bg-dark, .bg-black) .form-control::placeholder {
     color: var(--skin-on-dark-muted);
 }
 
@@ -327,15 +356,7 @@ html[data-skin] .form-control:focus {
     border-color: var(--skin-accent);
     box-shadow: 0 0 0 .2rem rgba(var(--skin-accent-rgb), .25);
 }
-
-/* input-group 裡的輸入框和按鈕要接在一起，右邊不能是圓角 */
-html[data-skin] .input-group > .form-control {
-    border-radius: var(--skin-btn-radius) 0 0 var(--skin-btn-radius);
-}
-
-html[data-skin] .input-group > .btn {
-    border-radius: 0 var(--skin-btn-radius) var(--skin-btn-radius) 0;
-}
+/* input-group 裡相鄰的兩邊不用另外處理：Bootstrap 自己會把中間的圓角拿掉 */
 
 /* ----- 導覽列 ----- */
 html[data-skin] .navbar-dark .navbar-nav .nav-link {
@@ -377,6 +398,42 @@ html[data-skin] .alert-warning {
     border-color: rgba(var(--skin-accent-rgb), .5);
     color: inherit;
     border-radius: var(--skin-radius);
+}
+
+/* 調酒配方的「找不到」與「連線失敗」訊息 */
+html[data-skin] :is(.alert-secondary, .alert-danger) {
+    background-color: var(--skin-surface);
+    border-color: var(--skin-line);
+    color: inherit;
+    border-radius: var(--skin-radius);
+}
+
+html[data-skin] .alert-danger {
+    border-color: rgba(var(--bs-danger-rgb), .6);
+}
+
+/* ----- Modal（調酒配方的詳細內容；年齡確認視窗有 bg-dark，不受影響） ----- */
+html[data-skin] .modal-content {
+    background-color: var(--skin-surface);
+    color: var(--skin-ink);
+    border-color: var(--skin-line);
+    border-radius: var(--skin-radius);
+}
+
+html[data-skin] .modal-header {
+    border-color: var(--skin-line);
+}
+
+/* 深色主題的關閉按鈕（×）原本是黑色的，反轉成淺色 */
+html[data-skin]:is([data-skin="noir"], [data-skin="neon"]) .modal .btn-close {
+    filter: invert(1) grayscale(1) brightness(2);
+}
+
+/* Bootstrap 5.1 的 list-group-item 是白底寫死的 */
+html[data-skin] .list-group-item {
+    background-color: transparent;
+    color: inherit;
+    border-color: var(--skin-line);
 }
 
 /* ----- 原本 <style> 裡寫死琥珀色的地方 ----- */
